@@ -430,6 +430,12 @@ dialog.ev::backdrop{background:rgba(29,43,83,.45)}
 .today li.ev2.editing .ie-ok{background:var(--green);color:#fff}
 .today li.ev2.editing .ie-no{background:#eef0f4;color:var(--sub)}
 @media (hover:none){.today li.ev2 .qa{position:static;transform:none;opacity:.6;pointer-events:auto;margin-left:4px}}
+/* 칸 안에서 바로 추가: 칸에 마우스를 올리면 ＋ */
+.today .tcell{position:relative;padding-bottom:20px!important}
+.today .cadd{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);border:1.5px dashed #9fd8c2;background:#fff;color:var(--green);font-weight:900;font-size:13px;line-height:15px;width:46px;border-radius:999px;cursor:pointer;opacity:0;transition:opacity .12s}
+.today .tcell:hover .cadd,.today .cadd:focus-visible{opacity:1}
+.today .cadd:hover{background:var(--green);color:#fff;border-style:solid}
+@media (hover:none){.today .cadd{opacity:.55}}
 </style>
 </head>
 <body>
@@ -529,7 +535,7 @@ dialog.ev::backdrop{background:rgba(29,43,83,.45)}
       const on=isToday&&!c.blocked&&now>=toMin(c.start)&&now<toMin(c.start)+45;
       return '<li tabindex="0" data-cd="'+ds+'" data-cp="'+c.p+'" title="'+esc(c.p+'교시 '+c.start+' '+c.name+(c.topic?' · 주제: '+c.topic:'')+(c.plan?' · '+c.plan:'')+(c.blocked?' · 수업 없음 '+c.blocked:''))+'" class="ed'+(c.blocked?' off':'')+(on?' now':'')+'"><span class="pn">'+c.p+'교시 '+c.start+'</span><b>'+esc(c.name)+(c.edited?' ✎':'')+'</b>'
         +(c.topic?'<em class="tp">'+esc(c.topic)+'</em>':c.plan?'<em>'+esc(c.plan)+'</em>':'')+(c.blocked?'<em class="why">수업 없음 · '+esc(c.blocked)+'</em>':c.memo?'<em style="color:var(--sub)">'+esc(c.memo)+'</em>':'')+(on?'<em style="color:var(--orange)">지금</em>':'')+'</li>'})()}))
-      .concat(cs.map(e=>({m:evMin(e.time),html:'<li tabindex="0" class="ed" data-k="'+esc(e.key)+'" title="'+esc((e.time?e.time+' ':'')+e.title)+' · 눌러서 고치기"><span class="pn" style="color:'+((CATS[e.cat]||CATS.etc).c)+'">'+(e.time?esc(e.time):(CATS[e.cat]||CATS.etc).name)+'</span><b>'+esc(e.title)+'</b>'+(SFILES.count(e.key)?'<span class="clip-n" title="관련 파일">📎'+SFILES.count(e.key)+'</span>':'')+(e.cat==='counsel'?'<em>상담</em>':/보강/.test(e.title)?'<em style="color:var(--orange)">보강</em>':'')+'</li>'})))
+      .concat(cs.map(e=>({m:evMin(e.time),html:'<li tabindex="0" class="ed ev2" data-k="'+esc(e.key)+'" title="'+esc((e.time?e.time+' ':'')+e.title)+' · 눌러서 바로 고치기"><span class="pn" style="color:'+((CATS[e.cat]||CATS.etc).c)+'">'+(e.time?esc(e.time):(CATS[e.cat]||CATS.etc).name)+'</span><b>'+esc(e.title)+'</b>'+(SFILES.count(e.key)?'<span class="clip-n" title="관련 파일">📎'+SFILES.count(e.key)+'</span>':'')+(e.cat==='counsel'?'<em>상담</em>':/보강/.test(e.title)?'<em style="color:var(--orange)">보강</em>':'')+'<span class="qa"><button type="button" data-qa="more" title="날짜·분류·메모·파일까지 자세히 고치기">⋯</button><button type="button" data-qa="del" title="지우기">✕</button></span></li>'})))
       .sort((a,b)=>a.m-b.m);
     const nC=cs.filter(e=>e.cat==='counsel').length;
     const sum=info.holiday?esc(info.holiday):'수업 '+act+'시간'+(nC?' · 상담 '+nC+'건':'');
@@ -537,7 +543,7 @@ dialog.ev::backdrop{background:rgba(29,43,83,.45)}
     const ul2='<ul>'+(others.length?others.sort((a,b)=>evMin(a.time)-evMin(b.time)).map(e=>
       '<li tabindex="0" class="ed ev2" data-k="'+esc(e.key)+'" title="'+esc(e.title+(e.time?' · '+e.time:''))+' · 눌러서 바로 고치기"><span class="dot" style="background:'+((CATS[e.cat]||CATS.etc).c)+'"></span><b>'+esc(e.title)+'</b>'+(SFILES.count(e.key)?'<span class="clip-n" title="관련 파일">📎'+SFILES.count(e.key)+'</span>':'')+(e.time?'<small>'+esc(e.time)+'</small>':'')+'<span class="qa"><button type="button" data-qa="more" title="날짜·분류·메모·파일까지 자세히 고치기">⋯</button><button type="button" data-qa="del" title="지우기">✕</button></span></li>').join(''):'<li class="none">—</li>')+'</ul>';
     let h='<div class="trow d'+idx+'"><div class="tdate">'+(isToday?'<span class="tag">'+label+'</span>':'')+'<b>'+(d.getMonth()+1)+'.'+d.getDate()+'.<span>('+W[d.getDay()]+')</span></b>'+(info.holiday?'<small>'+esc(info.holiday)+'</small>':'')+'<button type="button" class="add" data-add="'+ds+'" title="이 날에 일정 추가">＋ 추가</button></div>'
-      +'<div class="tcell">'+ul1+'</div><div class="tcell">'+ul2+'</div></div>';
+      +'<div class="tcell" data-ds="'+ds+'" data-col="1">'+ul1+'<button type="button" class="cadd" data-cadd="1" title="상담·보강 추가">＋</button></div><div class="tcell" data-ds="'+ds+'" data-col="2">'+ul2+'<button type="button" class="cadd" data-cadd="2" title="업무·출장 추가">＋</button></div></div>';
     return h;
   }
   function render(){
@@ -570,6 +576,10 @@ dialog.ev::backdrop{background:rgba(29,43,83,.45)}
   box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('li.ed'))e.target.click()});
   box.addEventListener('click',e=>{
     const a=e.target.closest('[data-add]');if(a){openEv(null,a.dataset.add);return}
+    const ca=e.target.closest('[data-cadd]');if(ca){const cell=ca.closest('.tcell');if(box.querySelector('li.editing'))return;
+      const ul=cell.querySelector('ul'),none=ul.querySelector('li.none');if(none)none.remove();
+      const li=document.createElement('li');li.className='ed ev2';ul.appendChild(li);
+      inlineEdit(li,null,{start:cell.dataset.ds,cat:cell.dataset.col==='1'?'counsel':'work'});return}
     const li=e.target.closest('li.ed');if(!li)return;
     if(li.dataset.cd){openClassEditor(li.dataset.cd,+li.dataset.cp,render);return}
     const ev=SCHED.find(li.dataset.k);if(!ev)return;
@@ -583,14 +593,15 @@ dialog.ev::backdrop{background:rgba(29,43,83,.45)}
     openEv(ev);
   });
   /* 업무·출장: 그 자리에서 바로 고치기 (제목·시간) */
-  function inlineEdit(li,ev){
+  function inlineEdit(li,ev,nw){
     li.classList.add('editing');li.removeAttribute('title');
-    li.innerHTML='<input class="ie-t" value="'+esc(ev.title)+'" maxlength="60" aria-label="제목"><input class="ie-m" value="'+esc(ev.time||'')+'" maxlength="30" placeholder="시간" aria-label="시간"><button type="button" class="ie-ok" title="저장 (Enter)">✓</button><button type="button" class="ie-no" title="취소 (Esc)">↩</button>';
+    const isNew=!ev;if(isNew)ev={title:'',time:'',start:nw.start,end:'',cat:nw.cat,memo:''};
+    li.innerHTML='<input class="ie-t" value="'+esc(ev.title)+'" maxlength="60" aria-label="제목" placeholder="'+(isNew?(nw.cat==='counsel'?'예) 3-2 상담, 1-3 보강':'예) 협의회, 출장: ○○'):'')+'"><input class="ie-m" value="'+esc(ev.time||'')+'" maxlength="30" placeholder="시간" aria-label="시간"><button type="button" class="ie-ok" title="저장 (Enter)">✓</button><button type="button" class="ie-no" title="취소 (Esc)">↩</button>';
     const t=li.querySelector('.ie-t'),m=li.querySelector('.ie-m');t.focus();t.select();
     let done=false;
     const finish=save=>{if(done)return;done=true;
-      if(save){const title=t.value.trim();if(title&&(title!==ev.title||m.value.trim()!==(ev.time||''))){
-        SCHED.saveEvent(ev,{title,start:ev.start,end:ev.end||'',time:m.value.trim(),cat:ev.cat,memo:ev.memo||''})}}
+      if(save){const title=t.value.trim();if(title&&(isNew||title!==ev.title||m.value.trim()!==(ev.time||''))){
+        SCHED.saveEvent(isNew?null:ev,{title,start:ev.start,end:ev.end||'',time:m.value.trim(),cat:ev.cat,memo:ev.memo||''})}}
       li.classList.remove('editing');render()};
     li.querySelector('.ie-ok').onclick=ev2=>{ev2.stopPropagation();finish(true)};
     li.querySelector('.ie-no').onclick=ev2=>{ev2.stopPropagation();finish(false)};
