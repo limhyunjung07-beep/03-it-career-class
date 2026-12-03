@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="sync.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>꿈it(잇)다 진로상담실</title>
 <script>
@@ -402,8 +403,23 @@ dialog.ev::backdrop{background:rgba(29,43,83,.45)}
 .sf-list .sf-del:hover{color:var(--red)}
 .sf-list .sf-empty{background:none;color:var(--sub);font-size:12px;padding:2px 0}
 .sf-list .pend{opacity:.75}
+.sf-list .lk a{flex:1;min-width:0;font-weight:700;color:var(--blue);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-list .lk a:hover{text-decoration:underline}
+.sf-link{display:flex;gap:5px;margin-top:6px}
+.sf-link input{font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;min-width:0;background:#fff;color:var(--ink)}
+.sf-link .sf-ln{flex:0 1 32%}.sf-link .sf-lu{flex:1}
+.sf-link input:focus{outline:none;border-color:var(--blue)}
+.sf-link .sf-ladd{flex:none;font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;padding:2px 10px;cursor:pointer}
+.sf-link .sf-ladd:hover{background:var(--blue);color:#fff}
+#clsDlg .sfiles{margin:2px 0 10px}
+.sf-list .sf-mv{flex:none;font:inherit;font-size:11px;font-weight:700;border:1.5px solid var(--blue);color:var(--blue);background:#fff;border-radius:999px;padding:0 7px;cursor:pointer}
 .sf-note{margin:6px 0 0;font-size:11px;color:var(--sub)}
 .clip-n{flex:none;font-size:11px;font-weight:700;color:var(--green)}
+/* 휴대폰: 업무·출장 칸 제목이 잘리지 않게 줄바꿈 */
+@media (max-width:560px){
+  .today .tcell:last-child li{flex-wrap:wrap;white-space:normal;row-gap:0}
+  .today .tcell:last-child li b{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;max-width:none!important;flex:1 1 auto}
+  .today .tcell:last-child li small{margin-left:0}}
 /* 일정관리 표 가로로 더 넓게 (넓은 화면) */
 @media (min-width:1200px){
   .wrap{max-width:1560px}
@@ -533,7 +549,7 @@ dialog.ev::backdrop{background:rgba(29,43,83,.45)}
     /* 1. 수업·상담: 시간표 수업 + 수업·상담 분류 일정을 시간 순서로 */
     const rows=info.classes.map(c=>({m:toMin(c.start),html:(()=>{
       const on=isToday&&!c.blocked&&now>=toMin(c.start)&&now<toMin(c.start)+45;
-      return '<li tabindex="0" data-cd="'+ds+'" data-cp="'+c.p+'" title="'+esc(c.p+'교시 '+c.start+' '+c.name+(c.topic?' · 주제: '+c.topic:'')+(c.plan?' · '+c.plan:'')+(c.blocked?' · 수업 없음 '+c.blocked:''))+'" class="ed'+(c.blocked?' off':'')+(on?' now':'')+'"><span class="pn">'+c.p+'교시 '+c.start+'</span><b>'+esc(c.name)+(c.edited?' ✎':'')+'</b>'
+      return '<li tabindex="0" data-cd="'+ds+'" data-cp="'+c.p+'" title="'+esc(c.p+'교시 '+c.start+' '+c.name+(c.topic?' · 주제: '+c.topic:'')+(c.plan?' · '+c.plan:'')+(c.blocked?' · 수업 없음 '+c.blocked:''))+'" class="ed'+(c.blocked?' off':'')+(on?' now':'')+'"><span class="pn">'+c.p+'교시 '+c.start+'</span><b>'+esc(c.name)+(c.edited?' ✎':'')+'</b>'+(SFILES.count('cls:'+ds+':'+c.p)?'<span class="clip-n" title="수업 자료">📎'+SFILES.count('cls:'+ds+':'+c.p)+'</span>':'')
         +(c.topic?'<em class="tp">'+esc(c.topic)+'</em>':c.plan?'<em>'+esc(c.plan)+'</em>':'')+(c.blocked?'<em class="why">수업 없음 · '+esc(c.blocked)+'</em>':c.memo?'<em style="color:var(--sub)">'+esc(c.memo)+'</em>':'')+(on?'<em style="color:var(--orange)">지금</em>':'')+'</li>'})()}))
       .concat(cs.map(e=>({m:evMin(e.time),html:'<li tabindex="0" class="ed ev2" data-k="'+esc(e.key)+'" title="'+esc((e.time?e.time+' ':'')+e.title)+' · 눌러서 바로 고치기"><span class="pn" style="color:'+((CATS[e.cat]||CATS.etc).c)+'">'+(e.time?esc(e.time):(CATS[e.cat]||CATS.etc).name)+'</span><b>'+esc(e.title)+'</b>'+(SFILES.count(e.key)?'<span class="clip-n" title="관련 파일">📎'+SFILES.count(e.key)+'</span>':'')+(e.cat==='counsel'?'<em>상담</em>':/보강/.test(e.title)?'<em style="color:var(--orange)">보강</em>':'')+'<span class="qa"><button type="button" data-qa="more" title="날짜·분류·메모·파일까지 자세히 고치기">⋯</button><button type="button" data-qa="del" title="지우기">✕</button></span></li>'})))
       .sort((a,b)=>a.m-b.m);

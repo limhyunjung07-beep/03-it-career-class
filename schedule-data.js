@@ -57,55 +57,103 @@ const SCHED={
 };
 SCHED.refresh();
 
-/* ===== 일정 관련 파일: 이 컴퓨터의 이 브라우저(IndexedDB)에 저장 ===== */
+/* ===== 일정 관련 파일 =====
+   ☁ 동기화에 연결하면 구글 드라이브('진로상담실 동기화' 폴더)에 올라가 모든 기기에서 보여요.
+   연결 전에는 이 브라우저(IndexedDB)에만 저장돼요. */
 const SFILES={
   _db:null,
+  cloud(){return !!(window.SYNC&&SYNC.on())},
   open(){if(!this._db)this._db=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('이 브라우저는 파일 저장을 지원하지 않아요'));
     const r=indexedDB.open('schedule-files',1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore('files',{keyPath:'id'});s.createIndex('key','key')};
     r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error||new Error('파일 저장소를 열지 못했어요'))});return this._db},
-  async list(key){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('files').objectStore('files').index('key').getAll(key);q.onsuccess=()=>res(q.result.sort((a,b)=>a.at-b.at));q.onerror=()=>rej(q.error)})},
+  async localList(key){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('files').objectStore('files').index('key').getAll(key);q.onsuccess=()=>res(q.result.sort((a,b)=>a.at-b.at));q.onerror=()=>rej(q.error)})},
+  cloudList(key){return (SCHED.load('schedule:files',{})[key]||[]).map(r=>Object.assign({cloud:1,key},r))},
+  _setCloud(key,arr){const m=SCHED.load('schedule:files',{});if(arr.length)m[key]=arr.map(({cloud,key:_k,...r})=>r);else delete m[key];SCHED.save('schedule:files',m)},
+  async list(key){let loc=[];try{loc=await this.localList(key)}catch(e){}return this.cloudList(key).concat(loc)},
   async _put(fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('files','readwrite');fn(t.objectStore('files'));t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('저장 공간이 부족할 수 있어요'))})},
-  async add(key,file){const rec={id:'fl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),key,name:file.name,size:file.size,type:file.type||'',at:Date.now(),blob:file};
-    await this._put(s=>s.put(rec));this._bump(key,1);return rec},
-  async remove(rec){await this._put(s=>s.delete(rec.id));this._bump(rec.key,-1)},
-  async removeAll(key){for(const r of await this.list(key))await this.remove(r)},
-  count(key){return (SCHED.load('schedule:fileCount',{})[key])||0},
+  async add(key,file){
+    if(this.cloud()){
+      if(file.size>20*1048576)throw new Error('20MB까지 올릴 수 있어요');
+      const f=await SYNC.upload(file);
+      const rec={id:f.id,name:f.name||file.name,size:f.size||file.size,url:f.url,type:file.type||'',at:Date.now()};
+      this._setCloud(key,this.cloudList(key).concat([rec]));return rec;
+    }
+    const rec={id:'fl'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),key,name:file.name,size:file.size,type:file.type||'',at:Date.now(),blob:file};
+    await this._put(s=>s.put(rec));this._bump(key,1);return rec;
+  },
+  async remove(rec){
+    if(rec.cloud){this._setCloud(rec.key,this.cloudList(rec.key).filter(r=>r.id!==rec.id));if(window.SYNC)SYNC.trash(rec.id);return}
+    await this._put(s=>s.delete(rec.id));this._bump(rec.key,-1);
+  },
+  async moveToCloud(rec){const f=new File([rec.blob],rec.name,{type:rec.type||''});await this.add(rec.key,f);await this.remove(rec)},
+  async removeAll(key){SLINKS.set(key,[]);for(const r of await this.list(key))await this.remove(r)},
+  count(key){return ((SCHED.load('schedule:fileCount',{})[key])||0)+((SCHED.load('schedule:files',{})[key]||[]).length)+SLINKS.list(key).length},
   _bump(key,d){const c=SCHED.load('schedule:fileCount',{});c[key]=Math.max(0,(c[key]||0)+d);if(!c[key])delete c[key];SCHED.save('schedule:fileCount',c)}
 };
+/* 링크 자료: schedule:links {키:[{name,url}]} — ☁ 동기화로 모든 기기에서 보여요 */
+const SLINKS={
+  all(){return SCHED.load('schedule:links',{})},
+  list(k){return (this.all()[k]||[]).slice()},
+  set(k,a){const m=this.all();if(a.length)m[k]=a;else delete m[k];SCHED.save('schedule:links',m)},
+  add(k,l){this.set(k,this.list(k).concat([l]))},
+  remove(k,i){const a=this.list(k);a.splice(i,1);this.set(k,a)}
+};
+const normUrl=u=>{u=(u||'').trim();if(!u)return '';return /^[a-z][a-z0-9+.-]*:/i.test(u)?u:'https://'+u};
 /* 일정 고치기 창 안의 '관련 파일' 칸. getKey(): 지금 고치는 일정의 키(새 일정이면 null) */
-function scheduleFilesUI(box,getKey,onChange){
-  const pend=[];let key=null,list=[];
+function scheduleFilesUI(box,getKey,onChange,title){
+  const pend=[],pendL=[];let key=null,list=[],busy='';
   const E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const sz=b=>b>1048576?(b/1048576).toFixed(1)+'MB':Math.max(1,Math.round(b/1024))+'KB';
   async function draw(){
-    key=getKey();list=[];let err='';
-    if(key){try{list=await SFILES.list(key)}catch(e){err=e.message||String(e)}}
-    box.innerHTML='<div class="sf-head"><span>📎 관련 파일</span><button type="button" class="sf-add">＋ 파일 올리기</button><input type="file" multiple hidden></div><ul class="sf-list">'
-      +list.map(r=>'<li><button type="button" class="sf-open" data-id="'+r.id+'" title="눌러서 열기·내려받기">'+E(r.name)+'</button><small>'+sz(r.size)+'</small><button type="button" class="sf-del" data-id="'+r.id+'" title="파일 지우기" aria-label="'+E(r.name)+' 지우기">✕</button></li>').join('')
+    key=getKey();list=[];
+    if(key){try{list=await SFILES.list(key)}catch(e){}}
+    const cloud=SFILES.cloud();
+    const links=key?SLINKS.list(key):[];
+    box.innerHTML='<div class="sf-head"><span>'+E(title||'📎 관련 자료')+'</span><button type="button" class="sf-add">＋ 파일 올리기</button><input type="file" multiple hidden></div><ul class="sf-list">'
+      +links.map((l,i)=>'<li class="lk"><a href="'+E(l.url)+'" target="_blank" rel="noopener" title="'+E(l.url)+'">🔗 '+E(l.name||l.url)+'</a><button type="button" class="sf-del" data-l="'+i+'" title="링크 지우기" aria-label="링크 지우기">✕</button></li>').join('')
+      +pendL.map((l,i)=>'<li class="pend lk"><span>🔗 '+E(l.name||l.url)+'</span><small>저장하면 붙어요</small><button type="button" class="sf-del" data-pl="'+i+'" aria-label="빼기">✕</button></li>').join('')
+      +list.map(r=>'<li><button type="button" class="sf-open" data-id="'+E(r.id)+'" title="눌러서 열기">'+E(r.name)+'</button>'
+        +(r.cloud?'':(cloud?'<button type="button" class="sf-mv" data-id="'+E(r.id)+'" title="구글 드라이브로 옮겨서 모든 기기에서 보기">☁ 옮기기</button>':'<small>이 기기에만</small>'))
+        +'<small>'+sz(r.size)+'</small><button type="button" class="sf-del" data-id="'+E(r.id)+'" title="파일 지우기" aria-label="'+E(r.name)+' 지우기">✕</button></li>').join('')
       +pend.map((f,i)=>'<li class="pend"><span>'+E(f.name)+'</span><small>저장하면 올라가요</small><button type="button" class="sf-del" data-p="'+i+'" aria-label="빼기">✕</button></li>').join('')
-      +(!list.length&&!pend.length?'<li class="sf-empty">'+(err?E(err):'올린 파일이 없어요')+'</li>':'')
-      +'</ul><p class="sf-note">파일은 이 컴퓨터의 이 브라우저에만 저장돼요.</p>';
+      +(!list.length&&!pend.length&&!links.length&&!pendL.length?'<li class="sf-empty">올린 파일·링크가 없어요</li>':'')
+      +'</ul><div class="sf-link"><input class="sf-ln" maxlength="40" placeholder="링크 이름 (선택)"><input class="sf-lu" placeholder="https:// 링크 주소 붙여넣기"><button type="button" class="sf-ladd">＋ 링크</button></div><p class="sf-note">'+(busy?E(busy):cloud?'☁ 구글 드라이브에 저장돼요 · 모든 기기에서 보여요 (20MB까지)':'지금은 이 기기에만 저장돼요 · 오른쪽 아래 ☁에서 연결하면 모든 기기에서 보여요')+'</p>';
   }
+  const say=t=>{busy=t;const n=box.querySelector('.sf-note');if(n)n.textContent=t||''};
+  function addLink(){const u=normUrl(box.querySelector('.sf-lu').value),n=box.querySelector('.sf-ln').value.trim();
+    if(!u){box.querySelector('.sf-lu').focus();return}
+    const l={name:n,url:u,at:Date.now()};if(key){SLINKS.add(key,l);onChange&&onChange()}else pendL.push(l);draw()}
+  box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.sf-link')){e.preventDefault();if(!e.isComposing)addLink()}});
   box.addEventListener('click',async e=>{
     if(e.target.closest('.sf-add')){box.querySelector('input[type=file]').click();return}
+    if(e.target.closest('.sf-ladd')){addLink();return}
     const o=e.target.closest('.sf-open');
-    if(o){const r=list.find(x=>x.id===o.dataset.id);if(!r)return;const u=URL.createObjectURL(r.blob);
+    if(o){const r=list.find(x=>x.id===o.dataset.id);if(!r)return;
+      if(r.cloud){window.open(r.url,'_blank','noopener');return}
+      const u=URL.createObjectURL(r.blob);
       if(/^(image\/|application\/pdf|text\/plain)/.test(r.type))window.open(u,'_blank');
       else{const a=document.createElement('a');a.href=u;a.download=r.name;document.body.appendChild(a);a.click();a.remove()}
       setTimeout(()=>URL.revokeObjectURL(u),60000);return}
+    const mv=e.target.closest('.sf-mv');
+    if(mv){const r=list.find(x=>x.id===mv.dataset.id);if(!r)return;say('‘'+r.name+'’ 옮기는 중…');
+      try{await SFILES.moveToCloud(r)}catch(err){alert('옮기지 못했어요: '+(err&&err.message||err))}
+      busy='';await draw();onChange&&onChange();return}
     const d=e.target.closest('.sf-del');if(!d)return;
     if(d.dataset.p!=null){pend.splice(+d.dataset.p,1);draw();return}
+    if(d.dataset.pl!=null){pendL.splice(+d.dataset.pl,1);draw();return}
+    if(d.dataset.l!=null){const l=SLINKS.list(key)[+d.dataset.l];if(l&&confirm('‘'+(l.name||l.url)+'’ 링크를 지울까요?')){SLINKS.remove(key,+d.dataset.l);draw();onChange&&onChange()}return}
     const r=list.find(x=>x.id===d.dataset.id);
-    if(r&&confirm('‘'+r.name+'’ 파일을 지울까요?')){await SFILES.remove(r);await draw();onChange&&onChange()}
+    if(r&&confirm('‘'+r.name+'’ 파일을 지울까요?'+(r.cloud?'\n(구글 드라이브에서는 휴지통으로 가요)':''))){await SFILES.remove(r);await draw();onChange&&onChange()}
   });
   box.addEventListener('change',async e=>{
     if(!e.target.matches('input[type=file]'))return;const fs=[...e.target.files];e.target.value='';
     if(!key){pend.push(...fs);draw();return}
-    for(const f of fs){try{await SFILES.add(key,f)}catch(err){alert('‘'+f.name+'’을(를) 저장하지 못했어요: '+(err&&err.message||err))}}
-    await draw();onChange&&onChange();
+    for(const [i,f] of fs.entries()){say((fs.length>1?(i+1)+'/'+fs.length+' ':'')+'‘'+f.name+'’ 올리는 중…');
+      try{await SFILES.add(key,f)}catch(err){alert('‘'+f.name+'’을(를) 저장하지 못했어요: '+(err&&err.message||err))}}
+    busy='';await draw();onChange&&onChange();
   });
-  return {draw,reset(){pend.length=0;return draw()},
-    async commit(k){for(const f of pend.splice(0)){try{await SFILES.add(k,f)}catch(err){alert('‘'+f.name+'’을(를) 저장하지 못했어요: '+(err&&err.message||err))}}}};
+  return {draw,reset(){pend.length=0;pendL.length=0;busy='';return draw()},
+    async commit(k){for(const l of pendL.splice(0))SLINKS.add(k,l);for(const f of pend.splice(0)){try{await SFILES.add(k,f)}catch(err){alert('‘'+f.name+'’을(를) 저장하지 못했어요: '+(err&&err.message||err))}}}};
 }
 
 
@@ -228,6 +276,7 @@ function openClassEditor(ds,p,onDone){
       +'<label class="ck tw"><input type="checkbox" name="topicWeek">이번 주 같은 학년 수업에도 같은 주제 넣기</label>'
       +'<label class="f">수업 이름 (비우면 이 시간 수업 없음)<input type="text" name="name" maxlength="20" list="clsNames" placeholder="예) 107진로"></label><datalist id="clsNames"></datalist>'
       +'<label class="f">메모<input type="text" name="memo" maxlength="60" placeholder="예) 담임 요청으로 교체, 보강"></label>'
+      +'<div class="sfiles" id="clsFiles"></div>'
       +'<label class="ck"><input type="checkbox" name="cancel">이 날 휴강 (수업 없음 표시)</label>'
       +'<div class="rg"><label><input type="radio" name="scope" value="day" checked>이 날만</label><label><input type="radio" name="scope" value="week">매주 이 시간</label></div>'
       +'<details class="sw"><summary>🔄 수업 교환·이동</summary><div class="swr"><input type="date" name="swDate"><select name="swP"></select><button type="button" id="clsSwap" class="main">교환하기</button></div><p class="hint" style="margin:6px 0 0">고른 시간에 수업이 있으면 <b>서로 바꾸고</b>, 비어 있으면 그 시간으로 <b>옮겨요</b>. 주제와 반별 진로설계 일정도 함께 따라가요.</p></details>'
@@ -237,7 +286,10 @@ function openClassEditor(ds,p,onDone){
     const f=dlg.querySelector('form');
     f.addEventListener('change',e=>{if(e.target.name==='scope'){const w=f.querySelector('[name=scope]:checked').value==='week';f.cancel.disabled=w;f.memo.disabled=w;if(w)f.cancel.checked=false}});
     dlg.querySelector('#clsCancel').onclick=()=>dlg.close();
+    dlg._fui=scheduleFilesUI(dlg.querySelector('#clsFiles'),()=>dlg._key,()=>{dlg._changed=true},'📎 수업 자료 (파일·링크)');
+    dlg.addEventListener('close',()=>{if(dlg._changed&&dlg._done){dlg._changed=false;dlg._done()}});
   }
+  dlg._key='cls:'+ds+':'+p;dlg._done=onDone;dlg._changed=false;dlg._fui.reset();
   const f=dlg.querySelector('form'),[y,m,d]=ds.split('-').map(Number),dt=new Date(y,m-1,d);
   const cur=SCHED.dayTable(ds)[p]||{name:'',memo:'',cancel:false};
   const names=new Set();Object.values(TIMETABLE_BASE).forEach(r=>Object.values(r).forEach(v=>{if(v!=='x')names.add(v)}));

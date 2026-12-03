@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="sync.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>꿈it(잇)다 일정관리</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -213,6 +214,16 @@ dialog::backdrop{background:rgba(29,43,83,.45)}
 .sf-list .sf-del:hover{color:var(--red)}
 .sf-list .sf-empty{background:none;color:var(--sub);font-size:12px;padding:2px 0}
 .sf-list .pend{opacity:.75}
+.sf-list .lk a{flex:1;min-width:0;font-weight:700;color:var(--blue);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-list .lk a:hover{text-decoration:underline}
+.sf-link{display:flex;gap:5px;margin-top:6px}
+.sf-link input{font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;min-width:0;background:#fff;color:var(--ink)}
+.sf-link .sf-ln{flex:0 1 32%}.sf-link .sf-lu{flex:1}
+.sf-link input:focus{outline:none;border-color:var(--blue)}
+.sf-link .sf-ladd{flex:none;font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:999px;padding:2px 10px;cursor:pointer}
+.sf-link .sf-ladd:hover{background:var(--blue);color:#fff}
+#clsDlg .sfiles{margin:2px 0 10px}
+.sf-list .sf-mv{flex:none;font:inherit;font-size:11px;font-weight:700;border:1.5px solid var(--blue);color:var(--blue);background:#fff;border-radius:999px;padding:0 7px;cursor:pointer}
 .sf-note{margin:6px 0 0;font-size:11px;color:var(--sub)}
 .clip-n{flex:none;font-size:11px;font-weight:700;color:var(--green)}
 </style>
@@ -616,7 +627,7 @@ dialog::backdrop{background:rgba(29,43,83,.45)}
         const pl=v&&v!=='x'?plans.filter(e=>e.start===ds&&e.time.startsWith(p+'교시')&&v.startsWith(e.id.split('-')[1])):[];
         const cls=[ds===today&&'tcol',v&&kind(v),v&&v!=='x'&&bk&&'blk',!v&&allOff&&'offday',v&&v!=='x'&&!bk&&ds===today&&np.p===p&&'now'].filter(Boolean).join(' ');
         let inner=v?(v==='x'?'×':'<b>'+esc(v)+'</b>'+(o.topic?'<i class="tp">'+esc(o.topic)+'</i>':'')+(bk?'<i>'+esc(bk)+'</i>':o.memo?'<i class="mm">'+esc(o.memo)+'</i>':'')+pl.map(e=>'<i class="pl">'+esc(e.title.replace(/^\S+ /,''))+'</i>').join('')):'';
-        return '<td data-cd="'+ds+'" data-cp="'+p+'"'+(cls||o&&(o.dayEdited||o.weekEdited)?' class="'+cls+(o&&(o.dayEdited||o.weekEdited)?' chg':'')+'"':'')+' title="눌러서 수업 고치기">'+inner+'</td>';
+        return '<td data-cd="'+ds+'" data-cp="'+p+'"'+(cls||o&&(o.dayEdited||o.weekEdited)?' class="'+cls+(o&&(o.dayEdited||o.weekEdited)?' chg':'')+'"':'')+' title="눌러서 수업 고치기">'+inner+(SFILES.count('cls:'+ds+':'+p)?'<span class="clip-n" title="수업 자료">📎'+SFILES.count('cls:'+ds+':'+p)+'</span>':'')+'</td>';
       }).join('')+'</tr>';
     });
     $('#tt').innerHTML=h+'</tbody>';
@@ -628,7 +639,7 @@ dialog::backdrop{background:rgba(29,43,83,.45)}
     const np=nowPeriod();
     return Object.keys(t).map(Number).sort((a,b)=>a-b).filter(p=>t[p]!=='x').map(p=>
       {const o=t0[p],bk=o.cancel?'휴강'+(o.memo?': '+o.memo:''):blocker(s,p,+(t[p].match(/\d/)||[0])[0]);
-      return '<li class="period '+kind(t[p])+(bk?' off':s===today&&np.p===p?' now':'')+'" data-cd="'+s+'" data-cp="'+p+'" title="눌러서 수업 고치기" style="cursor:pointer"><span class="pn">'+p+'교시 '+PERIODS[p-1]+'~'+end45(PERIODS[p-1])+'</span><b>'+esc(t[p])+(o.dayEdited||o.weekEdited?' ✎':'')+'</b>'+(o.topic?'<span class="why" style="color:var(--navy)">📘 '+esc(o.topic)+'</span>':'')+(bk?'<span class="why">수업 없음 · '+esc(bk)+'</span>':o.memo?'<span class="why" style="color:var(--sub)">'+esc(o.memo)+'</span>':'')+'</li>'}).join('');
+      return '<li class="period '+kind(t[p])+(bk?' off':s===today&&np.p===p?' now':'')+'" data-cd="'+s+'" data-cp="'+p+'" title="눌러서 수업 고치기" style="cursor:pointer"><span class="pn">'+p+'교시 '+PERIODS[p-1]+'~'+end45(PERIODS[p-1])+'</span><b>'+esc(t[p])+(o.dayEdited||o.weekEdited?' ✎':'')+'</b>'+(SFILES.count('cls:'+s+':'+p)?'<span class="clip-n" title="수업 자료">📎'+SFILES.count('cls:'+s+':'+p)+'</span>':'')+(o.topic?'<span class="why" style="color:var(--navy)">📘 '+esc(o.topic)+'</span>':'')+(bk?'<span class="why">수업 없음 · '+esc(bk)+'</span>':o.memo?'<span class="why" style="color:var(--sub)">'+esc(o.memo)+'</span>':'')+'</li>'}).join('');
   }
   /* 수업 칸·오늘 수업 누르면 고치기 */
   document.addEventListener('click',e=>{const c=e.target.closest('[data-cd][data-cp]');if(!c)return;openClassEditor(c.dataset.cd,+c.dataset.cp,renderAll)});
