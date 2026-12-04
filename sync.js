@@ -2,7 +2,7 @@
    구글 Apps Script(apps-script/Code.gs)를 저장소로 써요. 다른 스크립트보다 먼저 불러와야 해요.
    이 브라우저에 저장하는 값 중 아래 이름으로 시작하는 것만 함께 저장해요. */
 (function(){
-  const PREFIX=['schedule:','todo:','quick:','work:','flow:','pumui:'];
+  const PREFIX=['schedule:','todo:','quick:','work:','flow:','pumui:','research:'];
   const SKIP=['schedule:view','schedule:fileCount'];        // 기기마다 따로 두는 것
   const CFG='sync:cfg',META='sync:meta';
   let LS;try{LS=window.localStorage;LS.getItem('x')}catch(e){return}
