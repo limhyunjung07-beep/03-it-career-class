@@ -71,6 +71,19 @@ footer{text-align:center;color:var(--sub);font-size:13px;padding:8px 0 36px}
 .fab-home span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:560px){.go-home span{display:none}.go-home{padding:8px}}
 @media print{.go-home,.fab-home{display:none}}
+/* 카드: 평소엔 '수업 번호 + 제목'만, 마우스를 올리면 설명과 활동 목록이 카드 아래로 펼쳐져요(다른 카드는 움직이지 않아요) */
+.cards{align-items:start}
+.card{position:relative;overflow:visible;transition:box-shadow .2s}
+.card::before{border-radius:22px 22px 0 0}
+.card .in{padding:16px 16px 14px;gap:6px;flex:none}
+.card .in>svg{display:none}
+.card .in::after{content:"▾";font-size:13px;color:var(--c);opacity:.6;line-height:1;transition:transform .2s}
+.card .more{position:absolute;left:-1px;right:-1px;top:calc(100% - 14px);z-index:6;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 22px 22px;padding:0 16px 16px;display:none;box-shadow:0 18px 30px rgba(29,43,83,.16);text-align:center}
+.card .more>p{margin:0 0 4px;color:var(--sub);font-size:14px}
+.card .more .items{margin-top:8px}
+.card:hover,.card:focus-within,.card.open{z-index:6;box-shadow:0 10px 24px rgba(29,43,83,.12);border-radius:22px 22px 0 0}
+.card:hover .more,.card:focus-within .more,.card.open .more{display:block}
+.card:hover .in::after,.card:focus-within .in::after,.card.open .in::after{transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -218,6 +231,15 @@ footer{text-align:center;color:var(--sub);font-size:13px;padding:8px 0 36px}
     grades.classList.toggle('picked',!!g);hint.style.display=g?'none':'block';
   }
   window.addEventListener('hashchange',show);show();
+})();
+</script>
+<script>
+/* 설명과 활동 목록을 펼침 상자(.more)로 옮겨요 */
+document.querySelectorAll('.card').forEach(c=>{const inn=c.querySelector('.in');if(!inn)return;const m=document.createElement('div');m.className='more';
+  inn.querySelectorAll(':scope>p,:scope>.items').forEach(x=>m.appendChild(x));if(m.children.length)c.appendChild(m)});
+/* 마우스 없는 화면(휴대폰·태블릿): 카드를 한 번 눌러 펼치고, 펼친 뒤 활동을 눌러요 */
+(function(){if(!matchMedia('(hover:none)').matches)return;
+  document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',e=>{if(!c.classList.contains('open')){e.preventDefault();document.querySelectorAll('.card.open').forEach(x=>x!==c&&x.classList.remove('open'));c.classList.add('open')}},true));
 })();
 </script>
 </body>
