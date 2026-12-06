@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>후배마중 프로젝트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&display=swap">
+<style id="pagesize">@page{size:A4 landscape;margin:0}</style>
+<style>
+/* VOICE: 따뜻하고 장난기 있는 교실 수업 화면 + 교사용 게시물 제작 도구
+   IDEA: 봄날 기차역 '도착 안내판'과 선배들의 포스트잇 갤러리 벽
+   PICTURE: 플립 안내판, 뒤집히는 카드, 봉인된 편지, QR, 포스트잇 포스터
+   COLOUR and TYPE: 밤색 #2a1a33 · 벚꽃 #e8467c · 새싹 #8fb82e / Black Han Sans · Gaegu · Pretendard
+   LAYOUT: 위쪽 탭으로 '수업 화면(가로 슬라이드)'과 '갤러리 만들기(설정+포스터 미리보기)' 전환 */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf6,#1b1220);--ink:light-dark(#2a1a33,#fbeef4);--board:#2a1a33;--pink:#e8467c;--leaf:#8fb82e;--soft:light-dark(#fde6ee,#3a2440);--line:light-dark(#ecd9e1,#4a3350);--panel:light-dark(#fff,#241a2a);--muted:light-dark(#6b5873,#bfa9c7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;word-break:keep-all;overflow-wrap:break-word}
+body.gm{overflow-y:auto;overflow-x:clip;font-size:16px}
+h1,h2{font-family:"Black Han Sans",Pretendard,sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+b.k{color:var(--pink);font-weight:800}b.g{color:var(--leaf);font-weight:800}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.modebar{position:fixed;top:12px;left:12px;z-index:6;display:flex;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.modebar a{padding:6px 12px;border-radius:9px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:none;min-height:36px;display:grid;place-items:center}
+.modebar a.on{background:var(--board);color:#fff}
+.modebar a.home{background:var(--pink);color:#fff;padding:6px 10px}
+body.gm .modebar{position:sticky;top:0;left:auto;margin:10px max(4vw,16px) 0;width:max-content}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="modebar" aria-label="화면 선택"><a href="index.html" class="home" title="홈으로" aria-label="홈으로"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></a><a href="#class" id="mClass">수업 화면</a><a href="#gallery" id="mGal">실시간 갤러리</a></nav>
+<div id="vClass">
+
+
+<style>
+.deck{display:flex;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;padding:clamp(20px,4vw,56px) clamp(18px,6vw,90px) 96px;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,28px);overflow-y:auto}
+.tag{display:inline-block;align-self:flex-start;background:var(--soft);color:var(--pink);font-weight:800;padding:6px 16px;border-radius:999px;font-size:clamp(16px,1.8vw,22px)}
+.slide h2{font-size:clamp(34px,5.4vw,72px)}
+.lead{font-size:clamp(20px,2.6vw,34px);font-weight:600;margin:0}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px;background:linear-gradient(transparent,var(--bg) 40%)}
+.nav button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:22px}
+.dots{display:flex;gap:8px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);transition:.3s}
+.dots i.on{background:var(--pink);width:30px;border-radius:6px}
+.fs{position:fixed;top:12px;right:12px;z-index:5;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;font-size:15px}
+</style>
+
+<button class="fs" id="fs" type="button">전체 화면</button>
+<main class="deck" id="deck">
+
+<!-- 1. 표지 : 도착 안내판 -->
+<style>
+.cover{background:var(--board);color:#fff;justify-content:center}
+.board{background:#1a0f20;border-radius:18px;padding:clamp(16px,3vw,34px);box-shadow:inset 0 -8px 0 rgba(0,0,0,.35),0 20px 50px rgba(0,0,0,.35);display:grid;gap:14px;max-width:1100px;width:100%;align-self:center}
+.brow{display:grid;grid-template-columns:auto 1fr;gap:clamp(10px,2vw,24px);align-items:center;border-bottom:1px dashed #4a3352;padding-bottom:12px}
+.brow:last-child{border:0;padding:0}
+.brow small{color:#c9a9d6;font-size:clamp(14px,1.6vw,20px);font-weight:700;white-space:nowrap}
+.flaps{display:flex;flex-wrap:wrap;gap:5px}
+.flap{display:inline-grid;place-items:center;min-width:1.1em;padding:.08em .14em;background:#2f1e38;border-radius:6px;font-family:"Black Han Sans",sans-serif;font-size:clamp(24px,4vw,54px);line-height:1.1;position:relative;color:#fff}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#1a0f20}
+.flap.sp{background:none}.flap.sp::after{display:none}
+.flap.pk{color:#ff8fb3}
+.flap.go{animation:flip .09s linear 6}
+@keyframes flip{50%{transform:scaleY(.1)}}
+.cover h1{font-size:clamp(46px,8vw,110px);text-align:center;margin-top:10px}
+.cover h1 span{color:#ff8fb3}
+.cover .lead{text-align:center;color:#f3e2ec}
+.petal{position:absolute;width:14px;height:10px;background:#ff9cbd;border-radius:12px 0 12px 0;opacity:.8;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-10vh) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
+.cover{position:relative;overflow:hidden}
+</style>
+<section class="slide cover" id="s1">
+  <div id="petals" aria-hidden="true"></div>
+  <div class="board" role="img" aria-label="도착 안내판: 2027년 3월 2일 매탄중학교행 신입생 도착 예정, 마중: 1학년 선배">
+    <div class="brow"><small>도착 열차</small><div class="flaps" data-t="2027 신입생"></div></div>
+    <div class="brow"><small>도착 예정</small><div class="flaps" data-t="2027. 3. 2."></div></div>
+    <div class="brow"><small>마중 나갈 사람</small><div class="flaps pkrow" data-t="바로 여러분!"></div></div>
+  </div>
+  <h1>후배<span>마중</span> 프로젝트</h1>
+  <p class="lead">1년 먼저 중학교에 온 <b class="k">선배</b>가<br>새로 들어올 <b class="k">후배</b>를 마중해요.</p>
+</section>
+
+<!-- 2. 1년 전 오늘 : 손 들기 카드 -->
+<style>
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,22px)}
+.card{min-height:clamp(170px,30vh,280px);border:0;border-radius:20px;padding:20px;background:var(--board);color:#fff;display:grid;place-items:center;text-align:center;transition:transform .35s,background .35s;box-shadow:0 10px 0 #1a0f20}
+.card .q{font-family:"Black Han Sans",sans-serif;font-size:clamp(56px,7vw,96px);color:#ff8fb3}
+.card p{display:none;margin:0;font-size:clamp(19px,2vw,28px);font-weight:700;line-height:1.35}
+.card.open{background:var(--soft);color:var(--ink);transform:translateY(6px);box-shadow:0 4px 0 var(--line)}
+.card.open .q{display:none}.card.open p{display:block}
+.card.last.open{background:var(--leaf);color:#fff}
+.hint{font-size:clamp(16px,1.7vw,22px);opacity:.75;margin:0}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="slide" id="s2">
+  <span class="tag">1년 전 3월을 떠올려 봐요</span>
+  <h2>해당되면 <b class="k">손을 번쩍!</b></h2>
+  <div class="cards">
+    <button class="card" type="button"><span class="q">1</span><p>입학식 전날 너무 떨려서<br>잠을 설친 사람?</p></button>
+    <button class="card" type="button"><span class="q">2</span><p>첫날 교실이나 특별실을<br>못 찾아 헤맨 사람?</p></button>
+    <button class="card" type="button"><span class="q">3</span><p>"수행평가"라는 말을 듣고<br>"그게 뭐지?" 한 사람?</p></button>
+    <button class="card last" type="button"><span class="q">4</span><p>지금은 학교 구석구석을<br><b>눈 감고도</b> 갈 수 있는 사람?</p></button>
+  </div>
+  <p class="hint">카드를 하나씩 눌러 질문을 열어요.</p>
+</section>
+
+<!-- 3. 미션 공개 : 봉인된 편지 -->
+<style>
+.env{align-self:center;width:min(640px,100%);aspect-ratio:16/10;border:0;padding:0;position:relative;background:none}
+.env .body{position:absolute;inset:0;background:#f7c9d8;border-radius:14px;box-shadow:0 18px 40px rgba(42,26,51,.25)}
+.env .flapE{position:absolute;left:0;right:0;top:0;height:58%;background:#f1a9c1;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s;border-radius:14px 14px 0 0;z-index:2}
+.env .seal{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-family:"Black Han Sans",sans-serif;font-size:26px;z-index:3;box-shadow:0 4px 0 #b52a5b;transition:opacity .3s}
+.env .paper{position:absolute;left:7%;right:7%;bottom:8%;height:84%;background:#fff;color:#2a1a33;border-radius:10px;padding:clamp(14px,3vw,30px);display:flex;flex-direction:column;justify-content:center;gap:8px;transition:transform .6s .3s;z-index:1;text-align:center}
+.env .paper strong{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(24px,3.6vw,44px);color:var(--pink);line-height:1.2}
+.env .paper span{font-size:clamp(16px,2vw,24px);font-weight:700}
+.env.open .flapE{transform:rotateX(180deg);z-index:0}
+.env.open .seal{opacity:0}
+.env.open .paper{transform:translateY(-38%);z-index:4;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.after{opacity:0;transition:opacity .5s .7s;text-align:center}
+.open+.after{opacity:1}
+</style>
+<section class="slide" id="s3">
+  <span class="tag">오늘의 미션</span>
+  <h2>이 편지는 누가 읽게 될까요?</h2>
+  <button class="env" type="button" id="env" aria-label="편지 열기">
+    <div class="body"></div><div class="flapE"></div><div class="seal">열기</div>
+    <div class="paper"><span>이 글을 읽을 사람</span><strong>2027년 3월<br>매탄중 1학년 신입생</strong><span>첫 진로 수업 시간에 공개!</span></div>
+  </button>
+  <p class="lead after">오늘 여러분이 쓰는 글이<br><b class="k">진짜 후배들에게 전달</b>됩니다.</p>
+</section>
+
+<!-- 4. 짝 대화 -->
+<style>
+.talk{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}
+.talk ol{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:t}
+.talk li{counter-increment:t;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;font-size:clamp(20px,2.4vw,32px);font-weight:700;background:var(--soft);border-radius:16px;padding:14px 18px}
+.talk li::before{content:counter(t);width:1.7em;height:1.7em;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-family:"Black Han Sans",sans-serif}
+.timer{display:grid;justify-items:center;gap:12px;background:var(--board);color:#fff;border-radius:24px;padding:clamp(18px,3vw,34px)}
+.timer .t{font-family:"Black Han Sans",sans-serif;font-size:clamp(64px,9vw,128px);line-height:1;font-variant-numeric:tabular-nums}
+.timer .t.end{color:#ff8fb3;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.3}}
+.timer .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.timer button{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:#fff;color:var(--board);font-weight:800;font-size:18px}
+.timer button.alt{background:#4a3352;color:#fff}
+.timer small{color:#e3cde9;font-size:16px}
+@media(max-width:800px){.talk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="slide" id="s4">
+  <span class="tag">짝과 이야기해요 · 한 사람당 2분</span>
+  <h2>나의 1학년, <b class="k">돌아보기</b></h2>
+  <div class="talk">
+    <ol>
+      <li>입학 전에 가장 걱정됐던 것은?</li>
+      <li>가장 힘들었던 순간과<br>그걸 이겨낸 나만의 방법은?</li>
+      <li>1년 동안 내가 가장<br>성장한 점은?</li>
+    </ol>
+    <div class="timer" data-sec="240"><small>짝 대화 타이머</small><div class="t">4:00</div>
+      <div class="row"><button type="button" class="go">시작</button><button type="button" class="alt rs">처음으로</button></div></div>
+  </div>
+</section>
+
+<!-- 5. 어떤 글이 더 도움이 될까 -->
+<style>
+.game{display:grid;gap:16px}
+.round{font-weight:800;color:var(--pink);font-size:clamp(17px,1.8vw,22px)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.opt{text-align:left;border:3px solid var(--line);background:var(--bg);border-radius:20px;padding:clamp(16px,2.4vw,30px);font-size:clamp(21px,2.6vw,34px);font-weight:700;line-height:1.35;min-height:150px;display:grid;gap:8px;align-content:start;transition:.25s}
+.opt em{font-style:normal;font-family:"Black Han Sans",sans-serif;font-size:.8em;color:var(--pink)}
+.opt:hover{border-color:var(--pink)}
+.opt.win{border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 16%,var(--bg))}
+.opt.lose{opacity:.45}
+.why{min-height:3.2em;margin:0;font-size:clamp(19px,2.2vw,28px);font-weight:600}
+.next{align-self:flex-start;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--board);color:#fff;font-weight:800;font-size:18px}
+@media(max-width:700px){.opts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="slide" id="s5">
+  <span class="tag">눈치 게임</span>
+  <h2>신입생에게 <b class="k">더 도움이 되는</b> 말은?</h2>
+  <div class="game">
+    <div class="round" id="round"></div>
+    <div class="opts" id="opts"></div>
+    <p class="why" id="why"></p>
+    <button class="next" id="next" type="button">다음 문제</button>
+  </div>
+</section>
+
+<!-- 6. 작성 원칙 -->
+<style>
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,26px)}
+.rule{border-radius:22px;padding:clamp(18px,2.6vw,32px);background:var(--soft);display:grid;gap:10px;align-content:start}
+.rule .n{font-family:"Black Han Sans",sans-serif;font-size:clamp(40px,5vw,64px);line-height:1;color:var(--pink)}
+.rule h3{margin:0;font-size:clamp(24px,2.8vw,38px);line-height:1.25}
+.rule p{margin:0;font-size:clamp(17px,1.9vw,24px)}
+.rule.no{background:var(--board);color:#fff}.rule.no .n{color:#ff8fb3}
+@media(max-width:800px){.rules{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="slide" id="s6">
+  <span class="tag">쓰기 전에 꼭!</span>
+  <h2>마중 편지 <b class="k">3가지 약속</b></h2>
+  <div class="rules">
+    <div class="rule"><span class="n">1</span><h3><b class="k">구체적</b>으로</h3><p>언제, 어디서, 어떻게?<br>장소 이름, 시기까지 콕 집어서</p></div>
+    <div class="rule"><span class="n">2</span><h3>"하지 마" 대신<br><b class="g">"이렇게 해 봐"</b></h3><p>실수담은 좋아요.<br>해결 방법까지 함께!</p></div>
+    <div class="rule no"><span class="n">3</span><h3>실명·비방은<br><b style="color:#ff8fb3">쓰지 않아요</b></h3><p>특정 선생님이나 친구 이야기 대신<br>내 경험으로 써요.</p></div>
+  </div>
+</section>
+
+<!-- 7. QR 설문 -->
+<style>
+.qrwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,3vw,44px);align-items:center}
+.qrbox{background:#fff;border-radius:24px;padding:clamp(14px,2vw,24px);display:grid;place-items:center;aspect-ratio:1;max-width:min(52vh,460px);width:100%;justify-self:center;box-shadow:0 12px 0 var(--line);border:6px solid var(--pink)}
+.qrbox img,.qrbox canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
+.bans{display:flex;flex-wrap:wrap;gap:8px}.bans button{min-width:64px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:clamp(17px,1.8vw,22px)}.bans button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.qrbox .empty{color:#6b5873;text-align:center;font-weight:700;font-size:clamp(17px,1.8vw,22px)}
+.qs{margin:0;padding-left:1.4em;display:grid;gap:4px;font-size:clamp(17px,1.8vw,23px);font-weight:600}
+.qs li::marker{color:var(--pink);font-weight:800}
+.setup{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.setup input{flex:1 1 220px;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink)}
+.setup button{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-weight:800}
+details.tset summary{cursor:pointer;font-size:15px;opacity:.75;min-height:32px}
+.qrside{display:grid;gap:14px}
+.mini{display:flex;gap:12px;align-items:center;background:var(--board);color:#fff;border-radius:16px;padding:10px 16px;justify-content:space-between;flex-wrap:wrap}
+.mini .t{font-family:"Black Han Sans",sans-serif;font-size:clamp(34px,4vw,52px);font-variant-numeric:tabular-nums}
+.mini button{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:var(--board);font-weight:800}
+.mini button.alt{background:#4a3352;color:#fff}
+@media(max-width:800px){.qrwrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="slide" id="s7">
+  <span class="tag">마중 편지 쓰기</span>
+  <h2>QR을 찍고 <b class="k">질문을 골라</b> 답해요</h2>
+  <div class="qrwrap">
+    <div class="qrbox" id="qr"><p class="empty">선생님이 아래 설정에서<br>웹 앱 주소를 넣으면<br>반별 QR이 나타나요.</p></div>
+    <div class="qrside">
+      <div class="bans" id="bans" role="group" aria-label="반 선택"></div>
+      <ol class="qs">
+        <li>초등학교와 가장 달라서 놀랐던 점</li>
+        <li><b class="k">새 친구는 어떻게 사귈까?</b></li>
+        <li>수행평가와 시험 준비 방법</li>
+        <li>매탄중에서 꼭 알아 둘 장소</li>
+        <li>힘들거나 고민이 생기면?</li>
+        <li>쉬는 시간·점심시간 보내는 법</li>
+        <li>1학년 때 꼭 해 봐야 할 것</li>
+        <li><b class="k">신입생에게 응원 한마디</b></li>
+      </ol>
+      <div class="mini timer" data-sec="1320"><span>작성 시간</span><span class="t">22:00</span><span><button type="button" class="go">시작</button> <button type="button" class="alt rs">처음으로</button></span></div>
+      <details class="tset"><summary>선생님 설정: 웹 앱 주소 넣기</summary>
+        <form class="setup" id="setup"><input id="url" type="url" placeholder="웹 앱 주소 (…/exec)" aria-label="웹 앱 주소"><button type="submit">QR 만들기</button></form>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 마무리 -->
+<style>
+.end{background:var(--board);color:#fff;text-align:center;align-items:center}
+.end h2{font-size:clamp(36px,5.6vw,76px)}
+.end .lead{color:#f3e2ec;max-width:30em}
+.end .big{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,4vw,52px);color:#ff8fb3;line-height:1.25}
+.end .tag{align-self:center;background:#4a3352;color:#ffd1e1}
+</style>
+<section class="slide end" id="s8">
+  <span class="tag">오늘의 마무리</span>
+  <h2>1년 전 여러분이 걱정했던 것,</h2>
+  <p class="lead">내년 3월의 후배도 <b class="k" style="color:#ff8fb3">똑같이 걱정</b>할 거예요.</p>
+  <p class="big">오늘 쓴 편지가<br>그 마음을 마중합니다.</p>
+  <p class="lead">고마워요, <b class="g">선배님들!</b></p>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="슬라이드 이동">
+  <button type="button" id="prev" aria-label="이전">←</button>
+  <div class="dots" id="dots"></div>
+  <button type="button" id="nextS" aria-label="다음">→</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const deck=document.getElementById('deck');
+const slides=[...deck.querySelectorAll('.slide')];
+const dots=document.getElementById('dots');
+dots.innerHTML=slides.map(()=>'<i></i>').join('');
+let cur=0;
+const go=i=>{cur=Math.max(0,Math.min(slides.length-1,i));slides[cur].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+const mark=()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);cur=i;[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i))};
+deck.addEventListener('scroll',()=>requestAnimationFrame(mark));mark();
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('nextS').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(document.body.classList.contains('gm')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}});
+document.getElementById('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(err){}};
+
+/* 플립 안내판 */
+document.querySelectorAll('.flaps').forEach((row,r)=>{
+  const t=row.dataset.t;const pk=row.classList.contains('pkrow');
+  row.innerHTML=[...t].map(c=>'<span class="flap'+(c===' '?' sp':'')+(pk?' pk':'')+'">'+(c===' '?'&nbsp;':c)+'</span>').join('');
+  [...row.children].forEach((f,i)=>setTimeout(()=>f.classList.add('go'),300+r*500+i*90));
+});
+const pt=document.getElementById('petals');
+pt.innerHTML=Array.from({length:14},(_,i)=>'<span class="petal" style="left:'+(i*7.3%100)+'%;animation-duration:'+(7+i%5*2)+'s;animation-delay:-'+(i*1.3)+'s"></span>').join('');
+
+/* 손 들기 카드 */
+document.querySelectorAll('.card').forEach(c=>c.onclick=()=>c.classList.toggle('open'));
+
+/* 편지 */
+const env=document.getElementById('env');env.onclick=()=>env.classList.toggle('open');
+
+/* 타이머 */
+document.querySelectorAll('.timer').forEach(box=>{
+  const total=+box.dataset.sec;let left=total,id=null;
+  const t=box.querySelector('.t'),gb=box.querySelector('.go');
+  const show=()=>{t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');t.classList.toggle('end',left===0)};
+  const stop=()=>{clearInterval(id);id=null;gb.textContent='시작'};
+  gb.onclick=()=>{if(id){stop();gb.textContent='계속';return}if(left===0)left=total;gb.textContent='멈춤';id=setInterval(()=>{left--;show();if(left<=0){left=0;show();stop()}},1000)};
+  box.querySelector('.rs').onclick=()=>{stop();left=total;show()};
+  show();
+});
+
+/* 눈치 게임 */
+const rounds=[
+  {a:'학교생활 열심히 해.',b:'4층 음악실은 미리 위치를 알아 두면 이동 수업 때 안 늦어.',ok:'b',why:'<b class="k">장소와 방법</b>이 구체적이라 바로 따라 할 수 있어요.'},
+  {a:'수행평가는 공지 날짜를 듣자마자 플래너에 적어 두면 안 놓쳐.',b:'수행평가 망치면 끝이야.',ok:'a',why:'겁주는 말보다 <b class="k">"이렇게 해 봐"</b>가 힘이 돼요.'},
+  {a:'친구는 알아서 생겨.',b:'처음엔 짝이나 앞뒤 친구에게 먼저 말 걸어 봐. 나도 그렇게 친해졌어!',ok:'b',why:'<b class="k">내 경험</b>이 담긴 말은 믿음이 가요.'}
+];
+let r=0;
+const rd=document.getElementById('round'),op=document.getElementById('opts'),why=document.getElementById('why'),nx=document.getElementById('next');
+const draw=()=>{const q=rounds[r];rd.textContent='문제 '+(r+1)+' / '+rounds.length;why.innerHTML='';
+  op.innerHTML=['a','b'].map(k=>'<button class="opt" type="button" data-k="'+k+'"><em>'+k.toUpperCase()+'</em>'+q[k]+'</button>').join('');
+  op.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{op.querySelectorAll('.opt').forEach(x=>x.classList.add(x.dataset.k===q.ok?'win':'lose'));why.innerHTML=(b.dataset.k===q.ok?'정답! ':'아쉬워요! ')+q.why});
+  nx.textContent=r===rounds.length-1?'처음 문제로':'다음 문제'};
+nx.onclick=()=>{r=(r+1)%rounds.length;draw()};draw();
+
+/* QR */
+const qr=document.getElementById('qr'),inp=document.getElementById('url');
+const forBan=(u,n)=>{try{const x=new URL(u);const ks=[];x.searchParams.forEach((v,k)=>{if(/^\d+반$/.test(v))ks.push(k)});if(ks.length)ks.forEach(k=>x.searchParams.set(k,n+'반'));else x.searchParams.set('ban',n);return x.toString()}catch(e){return u}};
+let base='',ban=1;try{base=localStorage.getItem('hubae-url')||'';ban=+localStorage.getItem('hubae-ban')||1}catch(e){}
+const bans=document.getElementById('bans');
+bans.innerHTML=Array.from({length:8},(_,i)=>'<button type="button" data-b="'+(i+1)+'">'+(i+1)+'반</button>').join('');
+const make=()=>{bans.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.b===ban));if(!base)return;qr.innerHTML='';
+  if(window.QRCode){new QRCode(qr,{text:forBan(base,ban),width:512,height:512,correctLevel:QRCode.CorrectLevel.M})}else{qr.innerHTML='<p class="empty">QR을 불러오지 못했어요.<br>잠시 후 다시 눌러 주세요.</p>'}};
+bans.querySelectorAll('button').forEach(b=>b.onclick=()=>{ban=+b.dataset.b;try{localStorage.setItem('hubae-ban',ban)}catch(e){}make()});
+inp.value=base;window.addEventListener('load',make);make();
+window.addEventListener('hashchange',()=>{try{base=localStorage.getItem('hubae-url')||'';ban=+localStorage.getItem('hubae-ban')||1}catch(e){}inp.value=base;make()});
+document.getElementById('setup').addEventListener('submit',e=>{e.preventDefault();const u=inp.value.trim();if(!u)return;base=u;try{localStorage.setItem('hubae-url',u)}catch(err){}make()});
+}
+</script>
+
+</div>
+<div id="vGallery" hidden>
+<style>
+.lg{max-width:1100px;margin:auto;padding:24px max(4vw,16px) 60px;display:grid;gap:18px}
+.lg h1{font-size:clamp(30px,4vw,46px)}.lg h1 span{color:var(--pink)}
+.lg .sub{margin:0;color:var(--muted);font-size:17px}
+.lcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:12px}
+.lcard h2{font-size:22px;display:flex;gap:10px;align-items:center}
+.lcard h2 i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+.lcard ol{margin:0;padding-left:1.3em;display:grid;gap:4px;font-size:16px}
+.lcard p{margin:0;font-size:15px;color:var(--muted)}
+.lrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lrow input{flex:1 1 280px;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg)}
+.lbtn{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-weight:800}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.lqr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:center}
+.lqr .qrb{background:#fff;border-radius:14px;padding:10px;aspect-ratio:1;display:grid;place-items:center;border:4px solid var(--pink)}
+.lqr .qrb img,.lqr .qrb canvas{width:100%!important;height:auto!important}
+.lqr .qrb p{color:#6b5873;text-align:center;font-size:14px}
+.lban{display:flex;flex-wrap:wrap;gap:6px}.lban button{min-width:58px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800}.lban button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.walls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.walls a{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;min-height:52px}
+.walls a b{font-family:"Black Han Sans",sans-serif;font-weight:400;color:var(--pink);font-size:20px}
+.walls.off a{pointer-events:none;opacity:.45}
+.mono{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:820px){.two,.walls{grid-template-columns:minmax(0,1fr)}.lqr{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="lg">
+  <h1>후배마중 <span>실시간</span> 갤러리</h1>
+  <p class="sub">학생은 질문을 골라 바로 답하고, 질문마다 한 장의 포스터에 답변이 실시간으로 붙어요.</p>
+
+  <section class="lcard">
+    <h2><i>1</i>구글 웹 앱 준비 (처음 한 번)</h2>
+    <ol>
+      <li><b>script.new</b>를 열고 <b>후배마중_실시간.gs</b> 내용을 모두 붙여 넣은 뒤 저장해요.</li>
+      <li>함수 목록에서 <b>setup</b>을 골라 [실행]하고 권한을 허용해요. 드라이브에 「후배마중 실시간 답변」 시트가 생겨요.</li>
+      <li>[배포] → [새 배포] → 유형 <b>웹 앱</b>, 실행 <b>나</b>, 액세스 권한 <b>모든 사용자</b> → [배포]</li>
+      <li>나온 웹 앱 주소(…/exec로 끝나요)를 아래에 넣어요.</li>
+    </ol>
+    <form class="lrow" id="lform"><input id="lurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="웹 앱 주소"><button class="lbtn" type="submit">저장</button></form>
+    <p id="lmsg">이 주소는 수업 화면의 QR 슬라이드에도 함께 쓰여요.</p>
+  </section>
+
+  <div class="two">
+    <section class="lcard">
+      <h2><i>2</i>학생 답하기 QR</h2>
+      <div class="lban" id="lban"></div>
+      <div class="lqr"><div class="qrb" id="lqr"><p>웹 앱 주소를 넣으면<br>반별 QR이 나타나요.</p></div>
+        <div><p>학생은 QR을 찍고 <b>1번~8번 질문을 눌러</b> 답해요. 이름은 적고 싶은 학생만 적고, 비우면 "1학년 ○반 선배"로 보여요.</p><p class="mono" id="llink"></p></div></div>
+    </section>
+    <section class="lcard">
+      <h2><i>3</i>실시간 포스터 열기</h2>
+      <p>새 창에서 열려요. 5초마다 새 답변이 붙고, 포스터 위에서 반 고르기, 그림(PNG) 저장, 선생님 코드로 답변 숨기기를 할 수 있어요.</p>
+      <div class="walls off" id="walls"></div>
+    </section>
+  </div>
+</div>
+</div>
+<script>
+{
+const Q=['초등학교와 가장 달라서 놀랐던 점은 무엇인가요?','새 친구는 어떻게 사귀면 좋을까요?','수행평가와 시험은 어떻게 준비하면 좋을까요?','매탄중에서 꼭 알아 두면 좋은 장소는 어디인가요?','힘들거나 고민이 생기면 어떻게 하면 좋을까요?','쉬는 시간과 점심시간은 어떻게 보내면 좋을까요?','1학년 때 꼭 해 봐야 할 것은 무엇인가요?','신입생에게 전하는 응원 한마디!'];
+const $=id=>document.getElementById(id);
+let url='',ban=1;try{url=localStorage.getItem('hubae-url')||'';ban=+localStorage.getItem('hubae-ban')||1}catch(e){}
+const ok=u=>/^https:\/\/script\.google\.com\//.test(u);
+const withP=(u,o)=>{try{const x=new URL(u);Object.entries(o).forEach(([k,v])=>x.searchParams.set(k,v));return x.toString()}catch(e){return u}};
+$('lban').innerHTML=Array.from({length:8},(_,i)=>'<button type="button" data-b="'+(i+1)+'">'+(i+1)+'반</button>').join('');
+function draw(){
+  $('lban').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.b===ban));
+  const good=ok(url);$('walls').classList.toggle('off',!good);
+  $('walls').innerHTML=Q.map((q,i)=>'<a target="_blank" rel="noopener" href="'+(good?withP(url,{view:'wall',q:i+1}):'#')+'"><b>Q'+(i+1)+'</b><span></span></a>').join('');
+  $('walls').querySelectorAll('span').forEach((s,i)=>s.textContent=Q[i]);
+  if(!good){$('llink').textContent='';return}
+  const link=withP(url,{ban});$('llink').textContent=ban+'반 링크: '+link;
+  const box=$('lqr');box.innerHTML='';if(window.QRCode)new QRCode(box,{text:link,width:512,height:512,correctLevel:QRCode.CorrectLevel.M});else box.innerHTML='<p>QR을 불러오지 못했어요.</p>'}
+$('lban').querySelectorAll('button').forEach(b=>b.onclick=()=>{ban=+b.dataset.b;try{localStorage.setItem('hubae-ban',ban)}catch(e){}draw()});
+$('lurl').value=url;
+$('lform').addEventListener('submit',e=>{e.preventDefault();const u=$('lurl').value.trim();
+  if(!ok(u)){$('lmsg').textContent='script.google.com 으로 시작하는 웹 앱 주소를 넣어 주세요.';return}
+  url=u;try{localStorage.setItem('hubae-url',u)}catch(err){}$('lmsg').textContent='저장했어요! 수업 화면 QR 슬라이드도 이 주소로 바뀌어요.';draw()});
+window.addEventListener('load',draw);draw();
+}
+</script>
+<script>
+{
+const set=()=>{const gm=location.hash==='#gallery';document.body.classList.toggle('gm',gm);
+  document.getElementById('vClass').hidden=gm;document.getElementById('vGallery').hidden=!gm;
+  document.getElementById('mClass').classList.toggle('on',!gm);document.getElementById('mGal').classList.toggle('on',gm)};
+window.addEventListener('hashchange',set);set();
+}
+</script>
+</body>
+</html>
