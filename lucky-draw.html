@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUCKY DRAW - 제비뽑기 파티!</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nanum+Gothic:wght@400;700;800&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0015;--neon1:#ff00ff;--neon2:#00ffff;--neon3:#ffff00;--neon4:#ff6600;--neon5:#00ff88;
+  --card:rgba(255,255,255,0.06);--border:rgba(255,255,255,0.15);--text:#fff;--text2:rgba(255,255,255,0.7);
+  --gold:#ffd700;--silver:#c0c0c0;--bronze:#cd7f32;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Nanum Gothic',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 20%,rgba(255,0,255,.07) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(0,255,255,.07) 0%,transparent 60%),radial-gradient(ellipse 50% 60% at 50% 50%,rgba(100,0,200,.1) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle var(--d,3s) infinite var(--del,0s);}
+@keyframes twinkle{0%,100%{opacity:.1;transform:scale(1)}50%{opacity:1;transform:scale(1.5)}}
+header{position:relative;z-index:10;text-align:center;padding:30px 20px 10px;}
+.logo{font-family:'Black Han Sans',sans-serif;font-size:clamp(2.5rem,8vw,5rem);letter-spacing:4px;background:linear-gradient(135deg,#ff00ff,#00ffff,#ffff00,#ff6600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 20px rgba(255,0,255,.8));animation:logoGlow 2s ease-in-out infinite alternate;}
+@keyframes logoGlow{from{filter:drop-shadow(0 0 15px rgba(255,0,255,.6)) drop-shadow(0 0 30px rgba(0,255,255,.4))}to{filter:drop-shadow(0 0 25px rgba(255,0,255,1)) drop-shadow(0 0 50px rgba(0,255,255,.8)) drop-shadow(0 0 80px rgba(255,255,0,.4))}}
+.logo-sub{font-family:'Boogaloo',cursive;font-size:1.1rem;color:var(--neon2);letter-spacing:6px;margin-top:-5px;text-shadow:0 0 10px var(--neon2);}
+.tabs{display:flex;justify-content:center;gap:10px;padding:20px;flex-wrap:wrap;position:relative;z-index:10;}
+.tab-btn{position:relative;padding:12px 24px;border:2px solid transparent;border-radius:50px;font-family:'Black Han Sans',sans-serif;font-size:1rem;cursor:pointer;background:var(--card);color:var(--text2);transition:all .3s;letter-spacing:1px;}
+.tab-btn.active{color:#fff;background:linear-gradient(135deg,rgba(255,0,255,.3),rgba(0,255,255,.3));border-color:var(--neon1);text-shadow:0 0 10px var(--neon1);box-shadow:0 0 20px rgba(255,0,255,.5),inset 0 0 20px rgba(255,0,255,.1);}
+.tab-btn:hover{transform:translateY(-2px);color:#fff;}
+.tab-emoji{font-size:1.3rem;margin-right:6px;}
+.main{position:relative;z-index:5;padding:0 20px 40px;max-width:1200px;margin:0 auto;}
+.panel{display:none;}.panel.active{display:block;}
+.setup-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:20px;backdrop-filter:blur(10px);}
+.setup-title{font-family:'Black Han Sans',sans-serif;font-size:1.2rem;margin-bottom:16px;color:var(--neon2);text-shadow:0 0 8px var(--neon2);display:flex;align-items:center;gap:8px;}
+.input-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;}
+label{font-size:.85rem;color:var(--text2);display:block;margin-bottom:4px;}
+input[type=text],input[type=number],select,textarea{background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:10px;color:#fff;padding:10px 14px;font-family:'Nanum Gothic',sans-serif;font-size:.9rem;outline:none;transition:border-color .3s,box-shadow .3s;}
+input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--neon2);box-shadow:0 0 10px rgba(0,255,255,.3);}
+select option{background:#1a0030;}
+.btn{padding:12px 28px;border:none;border-radius:50px;font-family:'Black Han Sans',sans-serif;font-size:1rem;cursor:pointer;transition:all .3s;letter-spacing:1px;}
+.btn-primary{background:linear-gradient(135deg,#ff00ff,#8800ff);color:#fff;box-shadow:0 4px 20px rgba(255,0,255,.4);}
+.btn-primary:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 6px 30px rgba(255,0,255,.7);}
+.btn-secondary{background:linear-gradient(135deg,#00ccff,#0055ff);color:#fff;box-shadow:0 4px 20px rgba(0,200,255,.4);}
+.btn-secondary:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 6px 30px rgba(0,200,255,.7);}
+.btn-success{background:linear-gradient(135deg,#00ff88,#00aa44);color:#000;box-shadow:0 4px 20px rgba(0,255,136,.4);}
+.btn-success:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 6px 30px rgba(0,255,136,.7);}
+.btn-danger{background:linear-gradient(135deg,#ff4444,#aa0000);color:#fff;box-shadow:0 4px 20px rgba(255,68,68,.4);}
+.btn-danger:hover{transform:translateY(-2px) scale(1.02);}
+.btn-sm{padding:7px 16px;font-size:.8rem;}
+.btn-go{background:linear-gradient(135deg,#ff6600,#ff0000);color:#fff;box-shadow:0 4px 25px rgba(255,100,0,.5);font-size:1.3rem;padding:16px 40px;animation:pulseBtn 1.5s ease-in-out infinite;}
+@keyframes pulseBtn{0%,100%{box-shadow:0 4px 25px rgba(255,100,0,.5)}50%{box-shadow:0 4px 40px rgba(255,100,0,.9),0 0 60px rgba(255,0,0,.4)}}
+.btn-go:hover{transform:translateY(-3px) scale(1.05);}
+.action-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:16px 0;}
+.speed-btns{display:flex;gap:6px;}
+.speed-btn{padding:6px 14px;border:1px solid var(--border);border-radius:20px;background:rgba(255,255,255,.05);color:var(--text2);cursor:pointer;font-family:'Nanum Gothic',sans-serif;font-size:.8rem;transition:all .2s;}
+.speed-btn.active{background:rgba(0,255,255,.2);border-color:var(--neon2);color:var(--neon2);}
+.names-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px;}
+.name-item{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;font-size:.85rem;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.name-num{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--neon1),var(--neon2));display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#000;flex-shrink:0;margin-right:6px;}
+.name-del{cursor:pointer;color:rgba(255,100,100,.7);font-size:1.1rem;line-height:1;transition:color .2s;background:none;border:none;}
+.name-del:hover{color:#ff4444;}
+#ladderCanvas{display:block;margin:0 auto;border-radius:16px;background:rgba(0,0,0,.4);border:1px solid var(--border);}
+.ladder-wrap{text-align:center;position:relative;}
+.ladder-trace-info{font-family:'Black Han Sans',sans-serif;font-size:.9rem;color:var(--neon2);text-align:center;margin:8px 0;min-height:24px;}
+#rouletteCanvas{display:block;margin:0 auto;filter:drop-shadow(0 0 30px rgba(255,0,255,.6));}
+.roulette-wrap{text-align:center;position:relative;}
+.roulette-pointer{width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:36px solid #ff4444;margin:0 auto;filter:drop-shadow(0 0 8px #f00);position:relative;z-index:5;margin-bottom:-5px;}
+.picker-stage{min-height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;}
+.rolling-names{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
+.rolling-name{font-family:'Black Han Sans',sans-serif;font-size:2rem;padding:12px 24px;border-radius:12px;background:linear-gradient(135deg,rgba(255,0,255,.3),rgba(0,255,255,.3));border:2px solid var(--neon1);animation:rollAnim .1s linear infinite;min-width:120px;text-align:center;}
+@keyframes rollAnim{0%{transform:skewX(-2deg)}50%{transform:skewX(2deg)}100%{transform:skewX(-2deg)}}
+.winner-display{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;}
+.winner-card{position:relative;padding:20px 30px;border-radius:20px;text-align:center;animation:winnerPop .6s cubic-bezier(.175,.885,.32,1.275);min-width:150px;}
+@keyframes winnerPop{0%{transform:scale(0) rotate(-10deg);opacity:0}70%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+.winner-card.rank-1{background:linear-gradient(135deg,rgba(255,215,0,.4),rgba(255,140,0,.2));border:3px solid var(--gold);box-shadow:0 0 40px rgba(255,215,0,.6);}
+.winner-card.rank-2{background:linear-gradient(135deg,rgba(192,192,192,.3),rgba(150,150,150,.1));border:3px solid var(--silver);box-shadow:0 0 30px rgba(192,192,192,.5);}
+.winner-card.rank-3{background:linear-gradient(135deg,rgba(205,127,50,.3),rgba(160,80,0,.1));border:3px solid var(--bronze);box-shadow:0 0 25px rgba(205,127,50,.5);}
+.winner-card.rank-other{background:linear-gradient(135deg,rgba(255,0,255,.2),rgba(0,255,255,.1));border:2px solid var(--neon1);box-shadow:0 0 20px rgba(255,0,255,.3);}
+.rank-badge{font-family:'Black Han Sans',sans-serif;font-size:2rem;display:block;}
+.winner-name{font-family:'Black Han Sans',sans-serif;font-size:1.8rem;display:block;margin-top:4px;}
+.winner-prize{font-size:.85rem;color:var(--text2);display:block;margin-top:4px;}
+.history-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;}
+.history-list::-webkit-scrollbar{width:4px;}
+.history-list::-webkit-scrollbar-thumb{background:var(--neon1);border-radius:2px;}
+.history-item{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;transition:background .2s;}
+.history-item:hover{background:rgba(255,255,255,.08);}
+.history-meta{font-size:.75rem;color:var(--text2);}
+.history-result{font-size:.85rem;font-weight:700;}
+.history-type{font-size:.7rem;padding:2px 8px;border-radius:20px;background:rgba(255,0,255,.2);border:1px solid rgba(255,0,255,.4);color:var(--neon1);}
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;}
+.confetti-piece{position:absolute;width:10px;height:10px;top:-20px;animation:confettiFall var(--dur) ease-in var(--del) forwards;}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg) translateX(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg) translateX(var(--drift));opacity:0}}
+.win-overlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .4s;}
+.win-overlay.show{opacity:1;pointer-events:all;}
+.win-box{text-align:center;padding:40px 60px;border-radius:30px;background:linear-gradient(135deg,rgba(0,0,20,.9),rgba(50,0,80,.9));border:3px solid var(--neon1);box-shadow:0 0 60px rgba(255,0,255,.6),0 0 120px rgba(0,255,255,.3);animation:winBoxAnim .5s cubic-bezier(.175,.885,.32,1.275);max-width:600px;width:90%;max-height:90vh;overflow-y:auto;}
+@keyframes winBoxAnim{0%{transform:scale(.3) rotate(-5deg);opacity:0}70%{transform:scale(1.05) rotate(1deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+.win-title{font-family:'Black Han Sans',sans-serif;font-size:clamp(2rem,6vw,4rem);background:linear-gradient(135deg,var(--gold),var(--neon1),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.win-names{margin-top:20px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
+.win-name-badge{font-family:'Black Han Sans',sans-serif;font-size:1.6rem;padding:10px 22px;border-radius:16px;background:linear-gradient(135deg,rgba(255,215,0,.3),rgba(255,0,255,.2));border:2px solid var(--gold);animation:badgePulse 1s ease-in-out infinite alternate;}
+@keyframes badgePulse{from{box-shadow:0 0 20px rgba(255,215,0,.5)}to{box-shadow:0 0 40px rgba(255,215,0,.9),0 0 60px rgba(255,0,255,.4)}}
+.win-close{margin-top:30px;padding:12px 40px;background:linear-gradient(135deg,#ff00ff,#0099ff);border:none;border-radius:50px;color:#fff;font-family:'Black Han Sans',sans-serif;font-size:1.1rem;cursor:pointer;box-shadow:0 4px 20px rgba(255,0,255,.5);}
+.win-close:hover{transform:scale(1.05);}
+.toggle-row{display:flex;align-items:center;gap:10px;margin:8px 0;}
+.toggle{position:relative;width:44px;height:24px;background:rgba(255,255,255,.15);border-radius:12px;cursor:pointer;transition:background .3s;}
+.toggle.on{background:linear-gradient(135deg,var(--neon1),var(--neon2));}
+.toggle::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 1px 4px rgba(0,0,0,.5);}
+.toggle.on::after{transform:translateX(20px);}
+.progress-bar-wrap{width:100%;height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin:10px 0;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--neon1),var(--neon2),var(--neon3));border-radius:4px;transition:width .05s;box-shadow:0 0 8px var(--neon2);}
+.ladder-result-table{display:grid;gap:8px;margin-top:16px;}
+.ladder-result-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);opacity:0;transition:opacity .4s,transform .4s;transform:translateX(-20px);}
+.ladder-result-row.show{opacity:1;transform:translateX(0);}
+.lr-start{font-weight:800;color:var(--neon2);min-width:60px;}
+.lr-arrow{color:var(--neon1);font-size:1.2rem;}
+.lr-end{color:var(--gold);font-weight:800;}
+.glow-divider{height:1px;background:linear-gradient(90deg,transparent,var(--neon1),var(--neon2),transparent);margin:20px 0;box-shadow:0 0 8px var(--neon1);}
+/* roster */
+.roster-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.2);border-radius:12px;margin-bottom:12px;}
+.roster-bar-label{font-family:'Black Han Sans',sans-serif;font-size:.85rem;color:var(--neon5);white-space:nowrap;}
+.roster-chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;}
+.roster-chip{padding:5px 12px;border-radius:20px;background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.35);color:var(--neon5);font-size:.78rem;cursor:pointer;font-family:'Nanum Gothic',sans-serif;transition:all .2s;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.roster-chip:hover{background:rgba(0,255,136,.28);transform:translateY(-1px);}
+.roster-chip .chip-del{color:rgba(255,100,100,.7);font-size:.95rem;line-height:1;margin-left:2px;}
+.roster-chip .chip-del:hover{color:#ff4444;}
+.roster-save-row{display:flex;gap:6px;align-items:center;margin-top:8px;}
+/* roulette mode desc */
+.mode-desc{padding:10px 14px;border-radius:10px;background:rgba(0,255,255,.07);border:1px solid rgba(0,255,255,.2);font-size:.82rem;color:var(--neon2);margin-bottom:10px;}
+.bgm-btn{position:fixed;left:16px;bottom:16px;z-index:80;display:flex;align-items:center;gap:7px;
+  padding:10px 15px;border-radius:30px;cursor:pointer;font-family:'Nanum Gothic',sans-serif;font-size:.82rem;font-weight:700;
+  color:#fff;background:linear-gradient(135deg,rgba(255,0,255,.35),rgba(0,200,255,.3));
+  border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);box-shadow:0 4px 18px rgba(255,0,255,.3);transition:.2s;}
+.bgm-btn:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,255,255,.45);}
+.bgm-btn.off{opacity:.5;filter:grayscale(.7);}
+.bgm-btn .eq{display:inline-flex;align-items:flex-end;gap:2px;height:13px;}
+.bgm-btn .eq i{width:3px;background:#fff;border-radius:2px;animation:eqb .9s ease-in-out infinite;}
+.bgm-btn .eq i:nth-child(1){height:6px;animation-delay:0s}
+.bgm-btn .eq i:nth-child(2){height:12px;animation-delay:.15s}
+.bgm-btn .eq i:nth-child(3){height:8px;animation-delay:.3s}
+.bgm-btn.off .eq i{animation:none;height:4px;}
+@keyframes eqb{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.bgm-name{font-size:.7rem;color:rgba(255,255,255,.75);font-weight:400;}
+@media(max-width:600px){.bgm-btn{left:10px;bottom:10px;padding:8px 12px;font-size:.75rem;}.bgm-name{display:none;}}
+/* class chips */
+.class-bar{background:rgba(0,255,255,.06);border-color:rgba(0,255,255,.25);}
+.class-bar .roster-bar-label{color:var(--neon2);}
+.class-chip{background:rgba(0,255,255,.1);border-color:rgba(0,255,255,.35);color:var(--neon2);}
+.class-chip:hover{background:rgba(0,255,255,.25);}
+.class-chip.on{background:linear-gradient(135deg,rgba(255,0,255,.35),rgba(0,255,255,.35));color:#fff;border-color:#fff;}
+/* lottery */
+.lot-pool-info{font-size:.85rem;color:var(--text2);margin:4px 0 8px;}
+.lot-pool-info b{color:var(--gold);}
+.lot-tiers{display:flex;flex-direction:column;gap:8px;}
+.lot-tier-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);}
+.lot-tier-medal{font-size:1.4rem;width:30px;text-align:center;}
+.lot-tier-row input[type=text]{flex:1;min-width:110px;}
+.lot-tier-row input[type=number]{width:70px;text-align:center;}
+.lot-current{font-family:'Black Han Sans',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);text-align:center;margin:6px 0 16px;min-height:40px;}
+.lot-board{display:flex;flex-direction:column;gap:12px;margin-top:16px;}
+.lot-group{border-radius:16px;padding:14px 16px;animation:fadeIn .4s ease;}
+.lot-group.t0{background:linear-gradient(135deg,rgba(255,215,0,.25),rgba(255,140,0,.1));border:2px solid var(--gold);box-shadow:0 0 25px rgba(255,215,0,.4);}
+.lot-group.t1{background:linear-gradient(135deg,rgba(192,192,192,.22),rgba(150,150,150,.06));border:2px solid var(--silver);}
+.lot-group.t2{background:linear-gradient(135deg,rgba(205,127,50,.22),rgba(160,80,0,.06));border:2px solid var(--bronze);}
+.lot-group.tx{background:linear-gradient(135deg,rgba(255,0,255,.15),rgba(0,255,255,.06));border:2px solid var(--neon1);}
+.lot-group-title{font-family:'Black Han Sans',sans-serif;font-size:1.2rem;margin-bottom:8px;}
+.lot-group-title small{font-family:'Nanum Gothic',sans-serif;font-size:.8rem;color:var(--text2);margin-left:6px;}
+.lot-winners{display:flex;flex-wrap:wrap;gap:8px;}
+.lot-winner{font-family:'Black Han Sans',sans-serif;font-size:1.3rem;padding:8px 16px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.3);animation:winnerPop .5s cubic-bezier(.175,.885,.32,1.275);}
+.lot-excl-chip{background:rgba(255,80,80,.12);border-color:rgba(255,80,80,.4);color:#ff9a9a;}
+.lot-excl-chip:hover{background:rgba(255,80,80,.25);}
+@media(max-width:600px){.tabs{gap:6px;}.tab-btn{padding:9px 14px;font-size:.85rem;}.btn-go{padding:13px 28px;font-size:1rem;}.win-box{padding:30px 24px;}}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<a href="class.html#g1" style="position:fixed;right:14px;top:14px;z-index:90;padding:8px 14px;border-radius:30px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-size:.85rem;font-weight:700;backdrop-filter:blur(6px)">← 수업 목록</a>
+<header>
+  <div class="logo">🎉 LUCKY DRAW</div>
+  <div class="logo-sub">제비뽑기 파티 · PARTY GAME</div>
+</header>
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('ladder',this)"><span class="tab-emoji">🪜</span>사다리타기</button>
+  <button class="tab-btn" onclick="switchTab('roulette',this)"><span class="tab-emoji">🎡</span>룰렛</button>
+  <button class="tab-btn" onclick="switchTab('picker',this)"><span class="tab-emoji">🎯</span>발표자뽑기</button>
+  <button class="tab-btn" onclick="switchTab('lottery',this)"><span class="tab-emoji">🏆</span>당첨자뽑기</button>
+  <button class="tab-btn" onclick="switchTab('history',this)"><span class="tab-emoji">📋</span>결과기록</button>
+</div>
+<div class="main">
+
+<!-- LADDER -->
+<div id="panel-ladder" class="panel active">
+  <div class="setup-card">
+    <div class="setup-title">⚙️ 사다리타기 설정</div>
+    <div class="input-row">
+      <div><label>참가 인원 수</label>
+        <select id="ladderCount">
+          <option value="2">2명</option><option value="3">3명</option><option value="4">4명</option>
+          <option value="5" selected>5명</option><option value="6">6명</option><option value="7">7명</option>
+          <option value="8">8명</option><option value="10">10명</option><option value="12">12명</option>
+          <option value="15">15명</option><option value="20">20명</option><option value="25">25명</option>
+          <option value="30">30명</option><option value="40">40명</option><option value="50">50명</option>
+        </select>
+      </div>
+      <div><label>결과 표시 방식</label>
+        <select id="ladderShowMode">
+          <option value="one">한 명씩 순차</option>
+          <option value="all">전체 동시</option>
+          <option value="reveal">클릭으로 공개</option>
+        </select>
+      </div>
+      <div><label>사다리 복잡도</label>
+        <select id="ladderDensity">
+          <option value="low">단순</option><option value="mid" selected>보통</option><option value="high">복잡</option>
+        </select>
+      </div>
+    </div>
+    <div class="input-row">
+      <div style="flex:1;min-width:200px;"><label>참가자 이름 (쉼표로 구분)</label>
+        <input type="text" id="ladderNames" placeholder="예: 김철수, 이영희, 박민준" style="width:100%">
+      </div>
+    </div>
+    <div class="input-row">
+      <div style="flex:1;min-width:200px;"><label>결과/당첨 내용 (쉼표로 구분)</label>
+        <input type="text" id="ladderPrizes" placeholder="예: 청소, 발표, 당번, 자유" style="width:100%">
+      </div>
+    </div>
+    <div class="input-row">
+      <div><label>애니메이션 속도</label>
+        <div class="speed-btns">
+          <button class="speed-btn" onclick="setLadderSpeed(2,this)">느리게</button>
+          <button class="speed-btn active" onclick="setLadderSpeed(1,this)">보통</button>
+          <button class="speed-btn" onclick="setLadderSpeed(0.4,this)">빠르게</button>
+          <button class="speed-btn" onclick="setLadderSpeed(0.1,this)">즉시</button>
+        </div>
+      </div>
+      <div class="toggle-row" style="margin-top:22px;">
+        <div class="toggle on" id="ladderSoundToggle" onclick="toggleSound('ladderSoundToggle')"></div>
+        <label>효과음</label>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-secondary btn-sm" onclick="generateLadderNames()">🎲 랜덤 이름 생성</button>
+      <button class="btn btn-primary" onclick="buildLadder()">🪜 사다리 생성</button>
+    </div>
+  </div>
+  <div class="setup-card ladder-wrap" id="ladderGameArea" style="display:none;">
+    <div class="setup-title">🎮 사다리타기 진행</div>
+    <div class="ladder-trace-info" id="ladderTraceInfo">▶ START 버튼을 눌러 사다리를 타세요!</div>
+    <canvas id="ladderCanvas"></canvas>
+    <div class="action-row" style="margin-top:16px;">
+      <button class="btn btn-go" id="ladderStartBtn">🚀 START!</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetLadder()">🔄 다시 만들기</button>
+    </div>
+    <div class="ladder-result-table" id="ladderResults"></div>
+  </div>
+</div>
+
+<!-- ROULETTE -->
+<div id="panel-roulette" class="panel">
+  <div class="setup-card">
+    <div class="setup-title">⚙️ 룰렛 설정</div>
+    <div class="input-row">
+      <div><label>항목 수</label>
+        <select id="rouletteCount">
+          <option value="2">2개</option><option value="3">3개</option><option value="4">4개</option>
+          <option value="5">5개</option><option value="6" selected>6개</option><option value="7">7개</option>
+          <option value="8">8개</option><option value="10">10개</option><option value="12">12개</option>
+          <option value="16">16개</option><option value="20">20개</option>
+        </select>
+      </div>
+      <div><label>당첨 방식</label>
+        <select id="rouletteMode" onchange="onRouletteModeChange()">
+          <option value="single">🎯 단일 당첨</option>
+          <option value="multi">🔁 연속 돌리기</option>
+          <option value="weighted">⚖️ 가중치 적용</option>
+        </select>
+      </div>
+      <div id="multiCountWrap" style="display:none;"><label>연속 횟수</label>
+        <input type="number" id="multiCount" value="3" min="2" max="20" style="width:70px;">
+      </div>
+      <div class="toggle-row" style="margin-top:22px;">
+        <div class="toggle on" id="rouletteSoundToggle" onclick="toggleSound('rouletteSoundToggle')"></div>
+        <label>효과음</label>
+      </div>
+    </div>
+    <div class="mode-desc" id="rouletteModeDesc">🎯 <b>단일 당첨</b> — 한 번 돌려서 1개 항목을 뽑습니다. 당첨 항목은 제거되지 않아 재당첨 가능합니다.</div>
+    <div class="input-row">
+      <div style="flex:1;"><label>항목 이름 (쉼표 구분)</label>
+        <input type="text" id="rouletteItems" placeholder="예: 1번, 2번, 3번" style="width:100%">
+      </div>
+    </div>
+    <div id="weightedInputArea" style="display:none;margin-top:8px;">
+      <label style="color:var(--gold);">⚖️ 각 항목의 가중치 (숫자가 클수록 자주 당첨)</label>
+      <div id="weightInputs" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-secondary btn-sm" onclick="generateRouletteItems()">🎲 랜덤 항목</button>
+      <button class="btn btn-primary" onclick="buildRoulette()">🎡 룰렛 생성</button>
+    </div>
+  </div>
+  <div class="setup-card roulette-wrap" id="rouletteGameArea" style="display:none;">
+    <div class="setup-title">🎡 룰렛 돌리기</div>
+    <div id="multiStatus" style="display:none;text-align:center;margin-bottom:8px;">
+      <span style="font-family:'Black Han Sans',sans-serif;color:var(--neon2);" id="multiStatusText"></span>
+    </div>
+    <div class="roulette-pointer"></div>
+    <canvas id="rouletteCanvas" width="480" height="480"></canvas>
+    <div class="action-row" style="margin-top:20px;">
+      <button class="btn btn-go" id="rouletteSpinBtn" onclick="spinRoulette()">🌀 SPIN!</button>
+      <button class="btn btn-secondary btn-sm" onclick="resetRoulette()">🔄 초기화</button>
+    </div>
+    <div id="rouletteResult" style="min-height:40px;margin-top:12px;font-family:'Black Han Sans',sans-serif;font-size:1.4rem;text-align:center;"></div>
+    <div id="multiResults" style="display:none;margin-top:16px;">
+      <div style="font-family:'Black Han Sans',sans-serif;color:var(--gold);margin-bottom:8px;">📋 연속 결과</div>
+      <div id="multiResultList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PICKER -->
+<div id="panel-picker" class="panel">
+  <div class="setup-card">
+    <div class="setup-title">⚙️ 발표자 / 당첨자 뽑기 설정</div>
+    <div class="input-row">
+      <div><label>참가 인원 수</label>
+        <input type="number" id="pickerCount" value="10" min="1" max="50" style="width:80px;" onchange="updatePickerCount()">
+      </div>
+      <div><label>뽑을 인원 수</label>
+        <input type="number" id="pickerWinnerCount" value="1" min="1" max="50" style="width:80px;">
+      </div>
+      <div><label>결과 표시</label>
+        <select id="pickerShowMode">
+          <option value="rank">순위 표시</option>
+          <option value="norank">순위 없이</option>
+          <option value="one">한 명씩</option>
+        </select>
+      </div>
+      <div class="toggle-row" style="margin-top:22px;">
+        <div class="toggle on" id="pickerSoundToggle" onclick="toggleSound('pickerSoundToggle')"></div>
+        <label>효과음</label>
+      </div>
+    </div>
+    <!-- 1학년 학급 명단 -->
+    <div class="roster-bar class-bar">
+      <span class="roster-bar-label">🏫 1학년 학급</span>
+      <div class="roster-chips" id="classChips"></div>
+    </div>
+    <!-- 저장된 명단 -->
+    <div class="roster-bar" id="rosterBar">
+      <span class="roster-bar-label">📂 저장 명단</span>
+      <div class="roster-chips" id="rosterChips"><span style="color:var(--text2);font-size:.78rem;">저장된 명단이 없습니다</span></div>
+    </div>
+    <div class="roster-save-row" id="rosterSaveRow" style="display:none;">
+      <input type="text" id="rosterSaveName" placeholder="명단 이름 (예: 1반, 2반)" style="flex:1;max-width:180px;">
+      <button class="btn btn-success btn-sm" onclick="saveRoster()">💾 저장</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--text2);" onclick="toggleRosterSave()">✕ 취소</button>
+    </div>
+    <div style="margin-bottom:10px;margin-top:12px;">
+      <label>참가자 이름 입력</label>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <input type="text" id="pickerNameInput" placeholder="이름 입력 후 Enter 또는 추가" style="flex:1;" onkeydown="if(event.key==='Enter')addPickerName()">
+        <button class="btn btn-secondary btn-sm" onclick="addPickerName()">추가</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,.1);border:1px solid var(--border);color:var(--text2);" onclick="generatePickerNames()">🎲 자동</button>
+        <button class="btn btn-danger btn-sm" onclick="clearPickerNames()" title="명단 전체 삭제">🗑️ 전체삭제</button>
+      </div>
+    </div>
+    <div class="names-grid" id="pickerNamesList"></div>
+    <div class="input-row" style="margin-top:14px;">
+      <div style="flex:1;"><label>당첨 내용 (선택사항, 쉼표 구분)</label>
+        <input type="text" id="pickerPrizes" placeholder="예: 1등상, 2등상, 3등상" style="width:100%">
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-go" onclick="startPicker()">🎯 뽑기 시작!</button>
+      <button class="btn btn-success btn-sm" onclick="toggleRosterSave()">💾 명단 저장</button>
+    </div>
+  </div>
+  <div class="setup-card" id="pickerStage" style="display:none;">
+    <div class="setup-title">🎯 뽑기 진행 중</div>
+    <div class="picker-stage">
+      <div class="rolling-names" id="rollingNames"></div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="pickerProgress" style="width:0%"></div></div>
+    </div>
+    <div class="winner-display" id="winnerDisplay" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- LOTTERY -->
+<div id="panel-lottery" class="panel">
+  <div class="setup-card">
+    <div class="setup-title">⚙️ 당첨자 뽑기 설정</div>
+    <div class="mode-desc">🏆 <b>당첨자 뽑기</b> — 등수별 상품과 인원을 정해 차례로 추첨합니다. 한 번 추첨에서 한 사람은 한 번만 당첨되며, <b>이전 당첨자 제외</b>를 켜 두면 다음 추첨에서도 빠집니다.</div>
+    <div class="input-row">
+      <div><label>추첨 대상</label>
+        <select id="lotTarget" onchange="onLotTargetChange()"></select>
+      </div>
+      <div><label>추첨 순서</label>
+        <select id="lotOrder">
+          <option value="up">낮은 등수부터 (마지막에 1등!)</option>
+          <option value="down">1등부터</option>
+        </select>
+      </div>
+      <div><label>진행 방식</label>
+        <select id="lotStep">
+          <option value="click">클릭으로 한 등수씩 (다음 ▶)</option>
+          <option value="auto">자동으로 연속 진행</option>
+        </select>
+      </div>
+      <div class="toggle-row" style="margin-top:22px;">
+        <div class="toggle on" id="lotExcludeToggle" onclick="toggleLotExclude()"></div>
+        <label>이전 당첨자 제외</label>
+      </div>
+      <div class="toggle-row" style="margin-top:22px;">
+        <div class="toggle on" id="lotterySoundToggle" onclick="toggleSound('lotterySoundToggle')"></div>
+        <label>효과음</label>
+      </div>
+    </div>
+    <div id="lotCustomWrap" style="display:none;margin-bottom:10px;">
+      <label>참가자 직접 입력 (쉼표 또는 줄바꿈으로 구분 — 엑셀에서 세로로 복사해 붙여 넣어도 됩니다)</label>
+      <textarea id="lotCustom" rows="4" style="width:100%;resize:vertical;" oninput="updateLotPoolInfo()" placeholder="김민준&#10;이서연&#10;박지호"></textarea>
+    </div>
+    <div class="lot-pool-info" id="lotPoolInfo"></div>
+    <div class="setup-title" style="font-size:1rem;margin-top:14px;">🎁 등수 · 상품 · 인원</div>
+    <div class="lot-tiers" id="lotTiers"></div>
+    <div class="action-row" style="justify-content:flex-start;margin:10px 0;">
+      <button class="btn btn-secondary btn-sm" onclick="addLotTier()">＋ 등수 추가</button>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--text2);" onclick="resetLotTiers()">↺ 기본값</button>
+    </div>
+    <div id="lotExcludedWrap" style="display:none;margin-top:6px;">
+      <label>🚫 제외된 이전 당첨자 (이름을 누르면 다시 포함)</label>
+      <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-top:6px;">
+        <div class="roster-chips" id="lotExcluded"></div>
+        <button class="btn btn-danger btn-sm" onclick="clearLotExcluded()">제외 명단 비우기</button>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-go" id="lotStartBtn" onclick="startLottery()">🏆 추첨 시작!</button>
+    </div>
+  </div>
+  <div class="setup-card" id="lotStage" style="display:none;">
+    <div class="setup-title">🏆 추첨 진행</div>
+    <div class="lot-current" id="lotCurrent"></div>
+    <div class="picker-stage" style="min-height:120px;">
+      <div class="rolling-names" id="lotRolling"></div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="lotProgress" style="width:0%"></div></div>
+    </div>
+    <div class="action-row" id="lotNextWrap" style="display:none;">
+      <button class="btn btn-go" id="lotNextBtn">▶ 다음</button>
+    </div>
+    <div class="lot-board" id="lotBoard"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="panel-history" class="panel">
+  <div class="setup-card">
+    <div class="setup-title">📋 이전 결과 기록</div>
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-danger" onclick="clearHistory()">🗑️ 전체 삭제</button>
+      <button class="btn btn-sm btn-secondary" onclick="exportHistory()">💾 내보내기</button>
+    </div>
+    <div id="historyEmpty" style="text-align:center;color:var(--text2);padding:40px;">아직 기록이 없어요. 뽑기를 시작해 보세요! 🎉</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<div class="win-overlay" id="winOverlay">
+  <div class="win-box">
+    <div class="win-title" id="winTitle">🎉 당첨!</div>
+    <div class="win-names" id="winNames"></div>
+    <button class="win-close" onclick="closeWinOverlay()">✨ 닫기</button>
+  </div>
+</div>
+<button class="bgm-btn off" id="bgmBtn" onclick="toggleBgm()"><span class="eq"><i></i><i></i><i></i></span>BGM<span class="bgm-name" id="bgmName"></span></button>
+<div class="confetti-container" id="confettiContainer"></div>
+
+<footer style="position:relative;z-index:10;text-align:center;padding:24px 20px 32px;margin-top:20px;">
+  <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(255,0,255,.4),rgba(0,255,255,.4),transparent);margin-bottom:16px;"></div>
+  <span style="font-family:'Boogaloo',cursive;font-size:.95rem;letter-spacing:3px;background:linear-gradient(135deg,#ff00ff,#00ffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;opacity:.8;">
+    &copy; 2026 jbot &nbsp;·&nbsp; All rights reserved.
+  </span>
+</footer>
+
+<script>
+// STARS
+(function(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const el=document.createElement('div');
+    el.className='star';
+    el.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;--d:'+(2+Math.random()*4)+'s;--del:'+Math.random()*4+'s;width:'+(1+Math.random()*2)+'px;height:'+(1+Math.random()*2)+'px;';
+    s.appendChild(el);
+  }
+})();
+
+// TABS
+function switchTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  btn.classList.add('active');
+  playSwish();
+  setBgmTrack(name);
+  if(name==='history') renderHistory();
+}
+
+// =====================================================================
+// SOUND ENGINE - 풍성한 효과음
+// =====================================================================
+let AudioCtx=null;
+function getAudioCtx(){
+  if(!AudioCtx) AudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(AudioCtx.state==='suspended') AudioCtx.resume();
+  return AudioCtx;
+}
+const soundEnabled={ladderSoundToggle:true,rouletteSoundToggle:true,pickerSoundToggle:true,lotterySoundToggle:true};
+function toggleSound(id){ soundEnabled[id]=!soundEnabled[id]; document.getElementById(id).classList.toggle('on'); }
+
+// 마스터 컴프레서 (음량 균일화)
+function getMaster(){
+  const ctx=getAudioCtx();
+  if(!ctx._master){
+    const comp=ctx.createDynamicsCompressor();
+    comp.threshold.value=-18; comp.knee.value=6;
+    comp.ratio.value=4; comp.attack.value=0.003; comp.release.value=0.15;
+    comp.connect(ctx.destination);
+    ctx._master=comp;
+  }
+  return ctx._master;
+}
+
+// 기본 오실레이터 + 진폭 엔벨로프
+function playNote(freq,dur,type,vol,attack,decay){
+  attack=attack||0.01; decay=decay||dur;
+  try{
+    const ctx=getAudioCtx(), t=ctx.currentTime;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol||0.3, t+attack);
+    g.gain.exponentialRampToValueAtTime(0.001, t+attack+decay);
+    o.connect(g); g.connect(getMaster());
+    o.start(t); o.stop(t+attack+decay+0.05);
+  }catch(e){}
+}
+
+// 노이즈 버스트 (드럼/퍼커션 느낌)
+function playNoise(dur,vol,hipass){
+  try{
+    const ctx=getAudioCtx(), t=ctx.currentTime;
+    const buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate);
+    const data=buf.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1);
+    const src=ctx.createBufferSource(), g=ctx.createGain();
+    const filt=ctx.createBiquadFilter();
+    filt.type=hipass?'highpass':'bandpass';
+    filt.frequency.value=hipass||800;
+    filt.Q.value=0.5;
+    src.buffer=buf;
+    g.gain.setValueAtTime(vol||0.15,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    src.connect(filt); filt.connect(g); g.connect(getMaster());
+    src.start(t); src.stop(t+dur+0.05);
+  }catch(e){}
+}
+
+// 화음 (chord)
+function playChord(freqs,dur,type,vol,delay){
+  delay=delay||0;
+  freqs.forEach(function(f,i){
+    setTimeout(function(){ playNote(f,dur,type,vol,0.015,dur*0.9); },delay*1000+i*15);
+  });
+}
+
+// ── 클릭/버튼 ──
+function playClick(){
+  playNote(900,0.06,'square',0.18,0.005,0.055);
+  playNoise(0.04,0.08,2000);
+}
+
+// ── 사다리 이동 틱 ──
+function playTickSound(){
+  const f=500+Math.random()*400;
+  playNote(f,0.04,'square',0.12,0.005,0.035);
+  playNoise(0.03,0.06,1500);
+}
+
+// ── 룰렛 스핀 틱 (속도에 따라 음고 변화) ──
+function playSpinTick(speed){
+  const f=200+speed*1.8;
+  playNote(f,0.05,'sawtooth',0.1,0.003,0.045);
+  if(speed>200) playNoise(0.03,0.05,600);
+}
+
+// ── 한 명 당첨 사운드 (상쾌한 3화음 + 심벌) ──
+function playWinSound(){
+  // 밝은 메이저 아르페지오
+  [[523,659,784],[554,698,831],[587,740,880]][Math.floor(Math.random()*3)].forEach(function(f,i){
+    setTimeout(function(){ playNote(f,0.35,'sine',0.22,0.01,0.3); },i*60);
+  });
+  // 심벌 노이즈
+  setTimeout(function(){ playNoise(0.15,0.12,3000); },0);
+  // 반짝이는 고음
+  setTimeout(function(){ playNote(2093,0.2,'sine',0.1,0.005,0.18); },80);
+}
+
+// ── 팡파레 (화려한 승리 팡파레) ──
+function playFanfare(){
+  // 주 멜로디 (트럼펫 느낌 - sawtooth + 배음)
+  const melody=[
+    {f:523,t:0},{f:523,t:100},{f:523,t:200},{f:659,t:300},
+    {f:784,t:450},{f:784,t:550},{f:784,t:650},{f:1047,t:800}
+  ];
+  melody.forEach(function(n){
+    setTimeout(function(){
+      playNote(n.f,0.28,'sawtooth',0.28,0.01,0.22);
+      playNote(n.f*1.5,0.25,'sine',0.1,0.01,0.2);   // 5도 화성
+    },n.t);
+  });
+  // 베이스 (낮은 화음)
+  [130,165,196,261].forEach(function(f,i){
+    setTimeout(function(){ playNote(f,0.5,'sine',0.2,0.02,0.45); },i*200);
+  });
+  // 스네어 / 심벌 타격
+  [0,200,400,600,800].forEach(function(t){
+    setTimeout(function(){
+      playNoise(0.08,0.14,2500);
+      if(t===800) playNoise(0.4,0.18,5000); // 마지막 크래쉬
+    },t);
+  });
+  // 반짝이는 고음 bling
+  setTimeout(function(){
+    [2093,2637,3136].forEach(function(f,i){
+      setTimeout(function(){ playNote(f,0.3,'sine',0.08,0.005,0.25); },i*50);
+    });
+  },750);
+}
+
+// ── 배경 앰비언스 (버튼 누를 때 잠깐 울리는 공간감) ──
+function playAmbience(){
+  try{
+    const ctx=getAudioCtx(), t=ctx.currentTime;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    const reverb=ctx.createConvolver();
+    // 짧은 임펄스로 reverb 시뮬레이션
+    const len=ctx.sampleRate*0.8;
+    const buf=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let ch=0;ch<2;ch++){
+      const d=buf.getChannelData(ch);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+    }
+    reverb.buffer=buf;
+    o.type='sine'; o.frequency.value=220;
+    g.gain.setValueAtTime(0.08,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.8);
+    o.connect(g); g.connect(reverb); reverb.connect(getMaster());
+    o.start(t); o.stop(t+0.9);
+  }catch(e){}
+}
+
+// ── 카운트다운 비프 ──
+function playCountBeep(n){
+  // n=3,2,1 → 점점 높아지는 비프
+  const freqs=[330,440,550,880];
+  const f=freqs[Math.min(n,3)];
+  playNote(f,0.15,'square',0.25,0.005,0.13);
+  playNoise(0.05,0.08,1000);
+}
+
+// ── 드럼롤 (긴장감) ──
+let drumRollInterval=null;
+function startDrumRoll(){
+  let speed=120, count=0;
+  drumRollInterval=setInterval(function(){
+    playNoise(0.04,0.15,1200);
+    playNote(180,0.04,'sine',0.15,0.005,0.035);
+    count++;
+    if(speed>30) speed=Math.max(30,speed-3);
+    clearInterval(drumRollInterval);
+    drumRollInterval=setInterval(arguments.callee,speed);
+  },speed);
+}
+function stopDrumRoll(){
+  if(drumRollInterval){ clearInterval(drumRollInterval); drumRollInterval=null; }
+  // 마무리 심벌
+  playNoise(0.3,0.2,4000);
+}
+
+// ── 슬롯머신 릴 소리 ──
+function playSlotTick(){
+  playNote(300+Math.random()*500,0.05,'square',0.13,0.004,0.045);
+  playNoise(0.03,0.07,800);
+}
+
+// ── 룰렛 시작 소리 (휙!) ──
+function playRouletteStart(){
+  try{
+    const ctx=getAudioCtx(), t=ctx.currentTime;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sawtooth';
+    o.frequency.setValueAtTime(80,t);
+    o.frequency.exponentialRampToValueAtTime(600,t+0.3);
+    g.gain.setValueAtTime(0.3,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+    o.connect(g); g.connect(getMaster());
+    o.start(t); o.stop(t+0.4);
+    playNoise(0.3,0.15,500);
+  }catch(e){}
+}
+
+// ── 룰렛 감속 중 긴장 음 ──
+function playRouletteSlow(){
+  playNote(220,0.2,'sine',0.12,0.01,0.18);
+}
+
+// ── 사다리 완료 팡파레 (좀 더 짧은 버전) ──
+function playLadderComplete(){
+  playWinSound();
+  setTimeout(function(){ playAmbience(); },200);
+}
+
+// =====================================================================
+// 사다리 전통 효과음 (띠디디디디띠~ 반복)
+// =====================================================================
+// 빠른 하강 런 + 마지막 상승 "띠" 로 도는 8스텝 패턴
+const LADDER_RUN=[24,22,19,17,14,12,14,19];
+let ladderTuneTimer=null, ladderTuneStep=0;
+function midiHz(n){ return 440*Math.pow(2,(n-69)/12); }
+
+function playLadderBlip(step){
+  const off=LADDER_RUN[step%LADDER_RUN.length];
+  const f=midiHz(60+off);
+  const pos=step%LADDER_RUN.length;
+  const accent=(pos===0||pos===LADDER_RUN.length-1);
+  playNote(f,accent?0.13:0.07,'square',accent?0.16:0.11,0.003,accent?0.12:0.06);
+  playNote(f*2,0.04,'triangle',0.05,0.002,0.035);
+  playNote(f/2,0.06,'sine',0.06,0.003,0.05);
+}
+function startLadderTune(){
+  stopLadderTune();
+  ladderTuneStep=0;
+  const iv=Math.max(42,Math.min(130,Math.round(62*(ladderSpeed||1))));
+  playLadderBlip(ladderTuneStep++);
+  ladderTuneTimer=setInterval(function(){ playLadderBlip(ladderTuneStep++); },iv);
+}
+function stopLadderTune(){
+  if(ladderTuneTimer){ clearInterval(ladderTuneTimer); ladderTuneTimer=null; }
+}
+// 가로줄(가지)로 꺾일 때 "휘릭" (연타 방지)
+let lastTurnAt=0;
+function playLadderTurn(){
+  const now=performance.now();
+  if(now-lastTurnAt<55) return;
+  lastTurnAt=now;
+  try{
+    const ctx=getAudioCtx(), t=ctx.currentTime;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='square';
+    o.frequency.setValueAtTime(1400,t);
+    o.frequency.exponentialRampToValueAtTime(520,t+0.1);
+    g.gain.setValueAtTime(0.13,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.12);
+    o.connect(g); g.connect(getMaster());
+    o.start(t); o.stop(t+0.15);
+  }catch(e){}
+  playNoise(0.03,0.05,2500);
+}
+// 바닥 도착 "통!"
+function playLadderLand(){
+  playNote(160,0.18,'sine',0.22,0.004,0.16);
+  playNote(320,0.1,'triangle',0.1,0.004,0.09);
+  playNoise(0.08,0.1,900);
+}
+// 긴장 고조 라이저 (룰렛/뽑기 마무리 직전)
+function playRiser(dur){
+  dur=dur||1.6;
+  try{
+    const ctx=getAudioCtx(), t=ctx.currentTime;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    const f=ctx.createBiquadFilter();
+    o.type='sawtooth';
+    o.frequency.setValueAtTime(180,t);
+    o.frequency.exponentialRampToValueAtTime(1500,t+dur);
+    g.gain.setValueAtTime(0.001,t);
+    g.gain.linearRampToValueAtTime(0.12,t+dur*0.85);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur+0.15);
+    f.type='bandpass'; f.frequency.value=900; f.Q.value=1.2;
+    o.connect(f); f.connect(g); g.connect(getMaster());
+    o.start(t); o.stop(t+dur+0.2);
+  }catch(e){}
+}
+// UI 스위시 (탭 전환)
+function playSwish(){
+  playNoise(0.18,0.07,1200);
+  playNote(700,0.1,'sine',0.07,0.005,0.09);
+}
+
+// =====================================================================
+// BGM 엔진 - 탭마다 다른 배경음악 (WebAudio 실시간 생성 루프)
+// =====================================================================
+const BGM={on:localStorage.getItem('luckyDrawBgm')!=='off',track:'ladder',timer:null,next:0,step:0,bus:null};
+const TRACKS={
+  ladder:{label:'통통 사다리',bpm:126,root:60,lead:'triangle',bass:'sine',pad:0.045,swing:0.05,
+    bars:[[0,4,7],[-3,0,4],[-7,-3,0],[-5,-1,2]],
+    arp:[0,1,2,1,0,2,1,2], oct:[12,12,12,24,12,12,24,12],
+    bassOn:[1,0,1,0,1,0,1,1], kick:[1,0,0,0,1,0,0,0], snare:[0,0,0,0,1,0,0,0], hat:[1,1,1,1,1,1,1,1]},
+  roulette:{label:'카지노 스핀',bpm:146,root:60,lead:'square',bass:'sawtooth',pad:0.035,swing:0.12,
+    bars:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],
+    arp:[0,2,1,2,0,1,2,1], oct:[12,12,24,12,12,24,12,24],
+    bassOn:[1,0,1,1,1,0,1,0], kick:[1,0,0,1,1,0,0,0], snare:[0,0,0,0,1,0,0,1], hat:[1,1,1,1,1,1,1,1]},
+  picker:{label:'두근두근',bpm:100,root:57,lead:'sine',bass:'triangle',pad:0.06,swing:0,
+    bars:[[0,3,7],[0,3,8],[-2,2,7],[-1,3,7]],
+    arp:[0,1,2,1,2,1,0,1], oct:[12,12,12,12,24,12,12,12],
+    bassOn:[1,0,0,0,1,0,0,0], kick:[1,0,0,0,1,0,0,0], snare:[0,0,0,0,0,0,0,0], hat:[0,1,0,1,0,1,0,1]},
+  lottery:{label:'대박 예감',bpm:118,root:62,lead:'square',bass:'triangle',pad:0.04,swing:0.08,
+    bars:[[0,4,7],[-5,-1,2],[-3,0,4],[-7,-3,0]],
+    arp:[0,1,2,1,0,2,1,2], oct:[12,12,24,12,12,24,12,12],
+    bassOn:[1,0,1,0,1,0,1,0], kick:[1,0,0,0,1,0,0,0], snare:[0,0,0,0,1,0,0,0], hat:[0,1,0,1,0,1,0,1]},
+  history:{label:'잔잔한 정리',bpm:78,root:60,lead:'sine',bass:'sine',pad:0.05,swing:0,
+    bars:[[0,4,9],[-3,2,7],[-5,0,4],[-1,2,7]],
+    arp:[0,1,2,1,2,1,0,2], oct:[12,12,12,12,12,12,12,24],
+    bassOn:[1,0,0,0,1,0,0,0], kick:[0,0,0,0,0,0,0,0], snare:[0,0,0,0,0,0,0,0], hat:[0,0,0,0,0,0,0,0]}
+};
+const BGM_VOL=0.15, BGM_DUCK=0.05;
+function bgmBus(){
+  const ctx=getAudioCtx();
+  if(!BGM.bus){
+    const g=ctx.createGain(); g.gain.value=0;
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=4200; lp.Q.value=0.4;
+    g.connect(lp); lp.connect(getMaster());
+    BGM.bus=g;
+  }
+  return BGM.bus;
+}
+function bgmNoiseBuf(){
+  const ctx=getAudioCtx();
+  if(!ctx._nb){
+    const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+    const d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    ctx._nb=b;
+  }
+  return ctx._nb;
+}
+function bgmNote(t,freq,dur,type,vol){
+  const ctx=getAudioCtx();
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0005,t+dur);
+  o.connect(g); g.connect(bgmBus());
+  o.start(t); o.stop(t+dur+0.05);
+}
+function bgmPerc(t,dur,vol,type,freq){
+  const ctx=getAudioCtx();
+  const src=ctx.createBufferSource(), g=ctx.createGain(), f=ctx.createBiquadFilter();
+  src.buffer=bgmNoiseBuf(); src.loop=true;
+  f.type=type; f.frequency.value=freq; f.Q.value=0.7;
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0005,t+dur);
+  src.connect(f); f.connect(g); g.connect(bgmBus());
+  src.start(t); src.stop(t+dur+0.03);
+}
+function bgmKick(t){
+  const ctx=getAudioCtx();
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(150,t);
+  o.frequency.exponentialRampToValueAtTime(45,t+0.11);
+  g.gain.setValueAtTime(0.3,t);
+  g.gain.exponentialRampToValueAtTime(0.0005,t+0.16);
+  o.connect(g); g.connect(bgmBus());
+  o.start(t); o.stop(t+0.2);
+}
+// 25ms마다 0.3초 앞을 미리 예약하는 룩어헤드 스케줄러
+function bgmSchedule(){
+  try{
+    const ctx=getAudioCtx();
+    const tr=TRACKS[BGM.track];
+    const stepDur=60/tr.bpm/2;
+    if(BGM.next<ctx.currentTime) BGM.next=ctx.currentTime+0.06;
+    while(BGM.next<ctx.currentTime+0.3){
+      const i=BGM.step%8, bar=Math.floor(BGM.step/8)%tr.bars.length, ch=tr.bars[bar];
+      const t=BGM.next+(i%2?stepDur*tr.swing:0);
+      bgmNote(t,midiHz(tr.root+ch[tr.arp[i]%ch.length]+tr.oct[i]),stepDur*1.4,tr.lead,0.075);
+      if(i===0) ch.forEach(function(o,k){ bgmNote(BGM.next,midiHz(tr.root+o),stepDur*7.5,'sine',tr.pad*(k===0?1:0.75)); });
+      if(tr.bassOn[i]) bgmNote(BGM.next,midiHz(tr.root+ch[0]-24),stepDur*1.6,tr.bass,0.14);
+      if(tr.kick[i]) bgmKick(BGM.next);
+      if(tr.snare[i]) bgmPerc(BGM.next,0.13,0.14,'bandpass',1900);
+      if(tr.hat[i]) bgmPerc(t,0.035,i%2?0.045:0.075,'highpass',7200);
+      BGM.next+=stepDur; BGM.step++;
+    }
+  }catch(e){}
+}
+function bgmStart(){
+  if(!BGM.on||BGM.timer) return;
+  try{
+    const ctx=getAudioCtx();
+    BGM.next=ctx.currentTime+0.12; BGM.step=0;
+    const g=bgmBus().gain;
+    g.cancelScheduledValues(ctx.currentTime);
+    g.setValueAtTime(0,ctx.currentTime);
+    g.linearRampToValueAtTime(BGM_VOL,ctx.currentTime+1.2);
+    bgmSchedule();
+    BGM.timer=setInterval(bgmSchedule,60);
+  }catch(e){}
+  updateBgmBtn();
+}
+function bgmStop(){
+  if(BGM.timer){ clearInterval(BGM.timer); BGM.timer=null; }
+  try{
+    const ctx=getAudioCtx();
+    const g=bgmBus().gain;
+    g.cancelScheduledValues(ctx.currentTime);
+    g.setValueAtTime(g.value,ctx.currentTime);
+    g.linearRampToValueAtTime(0,ctx.currentTime+0.4);
+  }catch(e){}
+  updateBgmBtn();
+}
+function toggleBgm(){
+  BGM.on=!BGM.on;
+  localStorage.setItem('luckyDrawBgm',BGM.on?'on':'off');
+  if(BGM.on) bgmStart(); else bgmStop();
+}
+function setBgmTrack(name){
+  if(!TRACKS[name]||BGM.track===name) return;
+  BGM.track=name; BGM.step=0;
+  if(BGM.timer){ try{ BGM.next=getAudioCtx().currentTime+0.1; }catch(e){} }
+  updateBgmBtn();
+}
+function updateBgmBtn(){
+  const b=document.getElementById('bgmBtn');
+  if(!b) return;
+  b.classList.toggle('off',!BGM.on);
+  document.getElementById('bgmName').textContent=BGM.on?TRACKS[BGM.track].label:'꺼짐';
+}
+// 팡파레·드럼롤 동안 BGM 잠깐 줄이기(더킹)
+function bgmDuck(ms){
+  if(!BGM.timer) return;
+  ms=ms||3000;
+  try{
+    const ctx=getAudioCtx(), g=bgmBus().gain;
+    g.cancelScheduledValues(ctx.currentTime);
+    g.setValueAtTime(g.value,ctx.currentTime);
+    g.linearRampToValueAtTime(BGM_DUCK,ctx.currentTime+0.15);
+    g.setValueAtTime(BGM_DUCK,ctx.currentTime+ms/1000);
+    g.linearRampToValueAtTime(BGM_VOL,ctx.currentTime+ms/1000+0.8);
+  }catch(e){}
+}
+
+// CONFETTI
+function fireConfetti(count){
+  count=count||80;
+  const c=document.getElementById('confettiContainer');
+  const colors=['#ff00ff','#00ffff','#ffff00','#ff6600','#00ff88','#ff4444','#4488ff'];
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    const color=colors[Math.floor(Math.random()*colors.length)];
+    const size=6+Math.random()*10;
+    el.style.cssText='left:'+(10+Math.random()*80)+'%;width:'+size+'px;height:'+size+'px;background:'+color+';border-radius:'+(Math.random()>.5?'50%':'2px')+';--dur:'+(1.5+Math.random()*2)+'s;--del:'+Math.random()*0.5+'s;--drift:'+((Math.random()-.5)*200)+'px;';
+    c.appendChild(el);
+    setTimeout(function(){ el.remove(); },3000+Math.random()*1000);
+  }
+}
+
+// WIN OVERLAY
+function showWinOverlay(title, names, prizes){
+  prizes=prizes||[];
+  document.getElementById('winTitle').textContent=title;
+  const nb=document.getElementById('winNames');
+  nb.innerHTML='';
+  names.forEach(function(n,i){
+    const d=document.createElement('div');
+    d.className='win-name-badge';
+    d.textContent=prizes[i]?n+' → '+prizes[i]:n;
+    d.style.animationDelay=(i*0.1)+'s';
+    nb.appendChild(d);
+  });
+  document.getElementById('winOverlay').classList.add('show');
+  setTimeout(function(){ try{ document.querySelector('.win-close').focus(); }catch(e){} },60);
+  fireConfetti();
+  bgmDuck(3800);
+  playFanfare();
+}
+function closeWinOverlay(){
+  document.getElementById('winOverlay').classList.remove('show');
+  const nw=document.getElementById('lotNextWrap');
+  if(nw&&nw.style.display!=='none'){ setTimeout(function(){ const b=document.getElementById('lotNextBtn'); b.focus(); nw.scrollIntoView({behavior:'smooth',block:'center'}); },50); }
+}
+
+// HISTORY
+function saveHistory(type,data){
+  const h=JSON.parse(localStorage.getItem('luckyDrawHistory')||'[]');
+  h.unshift({type:type,data:data,time:new Date().toLocaleString('ko-KR')});
+  if(h.length>100) h.pop();
+  localStorage.setItem('luckyDrawHistory',JSON.stringify(h));
+}
+function renderHistory(){
+  const history=JSON.parse(localStorage.getItem('luckyDrawHistory')||'[]');
+  const list=document.getElementById('historyList');
+  const empty=document.getElementById('historyEmpty');
+  if(history.length===0){ empty.style.display='block'; list.innerHTML=''; return; }
+  empty.style.display='none'; list.innerHTML='';
+  history.forEach(function(h){
+    const item=document.createElement('div');
+    item.className='history-item';
+    const typeLabel={ladder:'🪜 사다리',roulette:'🎡 룰렛',picker:'🎯 뽑기',lottery:'🏆 당첨'}[h.type]||h.type;
+    const resultStr=Array.isArray(h.data)?h.data.map(function(d){ return typeof d==='object'?(d.name+' → '+(d.prize||d.result||'')):d; }).slice(0,3).join(', ')+(h.data.length>3?' 외 '+(h.data.length-3)+'명':''):String(h.data);
+    item.innerHTML='<div><div class="history-result">'+resultStr+'</div><div class="history-meta">'+h.time+'</div></div><span class="history-type">'+typeLabel+'</span>';
+    list.appendChild(item);
+  });
+}
+function clearHistory(){ if(confirm('기록을 모두 삭제할까요?')){ localStorage.removeItem('luckyDrawHistory'); renderHistory(); } }
+function exportHistory(){
+  const history=JSON.parse(localStorage.getItem('luckyDrawHistory')||'[]');
+  const text=history.map(function(h){ return '['+h.time+'] '+h.type+': '+JSON.stringify(h.data); }).join('\n');
+  const blob=new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='lucky_draw_history.txt'; a.click();
+}
+
+// UTILS
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t; } return arr; }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+// =====================
+// LADDER
+// =====================
+var ladderData={};
+var ladderSpeed=1;
+var ladderAnimRunning=false;
+const LADDER_COLORS=['#ff00ff','#00ffff','#ffff00','#ff6600','#00ff88','#ff4488','#88aaff','#ffaa00','#00ffaa','#ff88ff'];
+
+// 경로가 가로줄로 꺾이는 지점들을 진행률(0~1)로 반환
+function ladderTurnFractions(p){
+  const pts=p.path, out=[];
+  for(let i=1;i<pts.length;i++){
+    if(pts[i].row===pts[i-1].row&&pts[i].col!==pts[i-1].col) out.push(i/pts.length);
+  }
+  return out;
+}
+function hasTurn(sets,from,to){
+  for(let i=0;i<sets.length;i++){
+    for(let j=0;j<sets[i].length;j++){
+      if(sets[i][j]>from&&sets[i][j]<=to) return true;
+    }
+  }
+  return false;
+}
+function setLadderSpeed(s,btn){
+  ladderSpeed=s;
+  document.querySelectorAll('.speed-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+function generateLadderNames(){
+  const n=parseInt(document.getElementById('ladderCount').value);
+  const base=['김철수','이영희','박민준','최지연','정수민','강도현','윤서연','임지훈','오하은','신예준','한소희','류민재','송지아','노준혁','전수빈'];
+  const names=[];
+  for(let i=0;i<n;i++) names.push(base[i%base.length]+(i>=base.length?String(Math.floor(i/base.length)+1):''));
+  document.getElementById('ladderNames').value=names.join(', ');
+  document.getElementById('ladderPrizes').value=names.map(function(_,i){ return ['발표','청소','당번','자유','간식','쉬는시간','보너스','패스'][i%8]; }).join(', ');
+}
+function buildLadder(){
+  const n=parseInt(document.getElementById('ladderCount').value);
+  const nameStr=document.getElementById('ladderNames').value.trim();
+  const prizeStr=document.getElementById('ladderPrizes').value.trim();
+  const density=document.getElementById('ladderDensity').value;
+  let names=nameStr?nameStr.split(',').map(function(s){ return s.trim(); }).filter(Boolean):[];
+  let prizes=prizeStr?prizeStr.split(',').map(function(s){ return s.trim(); }).filter(Boolean):[];
+  while(names.length<n) names.push('참가자'+(names.length+1));
+  names=names.slice(0,n);
+  while(prizes.length<n) prizes.push('결과'+(prizes.length+1));
+  prizes=prizes.slice(0,n);
+  prizes=shuffle(prizes.slice());
+  const densityMap={low:0.25,mid:0.45,high:0.65};
+  const prob=densityMap[density]||0.45;
+  const ROWS=Math.max(8,n*3);
+  const rungs=[];
+  for(let r=0;r<ROWS;r++){
+    const row=new Array(n-1).fill(false);
+    for(let c=0;c<n-1;c++){
+      if(!row[c]&&(c===0||!row[c-1])&&Math.random()<prob) row[c]=true;
+    }
+    rungs.push(row);
+  }
+  const paths=[];
+  for(let start=0;start<n;start++){
+    const path=[];
+    let col=start;
+    path.push({col:col,row:0});
+    for(let r=0;r<ROWS;r++){
+      if(col>0&&rungs[r][col-1]){ col--; path.push({col:col,row:r}); }
+      else if(col<n-1&&rungs[r][col]){ col++; path.push({col:col,row:r}); }
+      path.push({col:col,row:r+1});
+    }
+    paths.push({start:start,end:col,path:path});
+  }
+  ladderData={n:n,names:names,prizes:prizes,rungs:rungs,paths:paths,ROWS:ROWS,revealed:new Array(n).fill(false),results:paths.map(function(p){ return {name:names[p.start],prize:prizes[p.end],startIdx:p.start,endIdx:p.end}; })};
+  drawLadder(false);
+  document.getElementById('ladderGameArea').style.display='block';
+  document.getElementById('ladderResults').innerHTML='';
+  document.getElementById('ladderTraceInfo').textContent='▶ START 버튼을 눌러 사다리를 타세요!';
+  const btn=document.getElementById('ladderStartBtn');
+  btn.style.display='inline-block';
+  btn.textContent='🚀 START!';
+  btn.className='btn btn-go';
+  btn.onclick=startLadder;
+  ladderAnimRunning=false;
+}
+function drawLadder(showPaths,highlightIdx,progressMap){
+  showPaths=showPaths||false; highlightIdx=highlightIdx||-1; progressMap=progressMap||{};
+  const d=ladderData;
+  if(!d.n) return;
+  const canvas=document.getElementById('ladderCanvas');
+  const isMobile=window.innerWidth<600;
+  const colW=isMobile?Math.floor((window.innerWidth-80)/d.n):Math.min(100,Math.floor(900/d.n));
+  const rowH=Math.max(18,Math.min(30,400/d.ROWS));
+  const marginX=60,marginTop=50,marginBottom=50;
+  const W=colW*(d.n-1)+marginX*2;
+  const H=d.ROWS*rowH+marginTop+marginBottom;
+  canvas.width=W; canvas.height=H; canvas.style.maxWidth='100%';
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  const bgGrad=ctx.createLinearGradient(0,0,0,H);
+  bgGrad.addColorStop(0,'rgba(10,0,30,0.8)'); bgGrad.addColorStop(1,'rgba(0,0,20,0.9)');
+  ctx.fillStyle=bgGrad; ctx.fillRect(0,0,W,H);
+  const cx=function(i){ return marginX+i*colW; };
+  const ry=function(r){ return marginTop+r*rowH; };
+  for(let i=0;i<d.n;i++){
+    ctx.beginPath(); ctx.moveTo(cx(i),ry(0)); ctx.lineTo(cx(i),ry(d.ROWS));
+    ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=3; ctx.stroke();
+  }
+  for(let r=0;r<d.ROWS;r++){
+    for(let c=0;c<d.n-1;c++){
+      if(d.rungs[r][c]){
+        ctx.beginPath(); ctx.moveTo(cx(c),ry(r)); ctx.lineTo(cx(c+1),ry(r));
+        ctx.strokeStyle='rgba(150,150,255,0.5)'; ctx.lineWidth=2.5; ctx.stroke();
+      }
+    }
+  }
+  if(showPaths){
+    d.paths.forEach(function(p,idx){
+      if(progressMap[idx]===undefined) return;
+      const progress=progressMap[idx];
+      const pts=p.path;
+      const drawUpTo=Math.floor(progress*pts.length);
+      ctx.beginPath();
+      ctx.strokeStyle=LADDER_COLORS[idx%LADDER_COLORS.length];
+      ctx.lineWidth=3.5;
+      ctx.shadowColor=LADDER_COLORS[idx%LADDER_COLORS.length];
+      ctx.shadowBlur=8;
+      for(let pi=0;pi<Math.min(drawUpTo,pts.length);pi++){
+        const pt=pts[pi];
+        if(pi===0) ctx.moveTo(cx(pt.col),ry(pt.row));
+        else ctx.lineTo(cx(pt.col),ry(pt.row));
+      }
+      ctx.stroke(); ctx.shadowBlur=0;
+      if(drawUpTo>0&&drawUpTo<pts.length){
+        const bp=pts[drawUpTo-1];
+        ctx.beginPath(); ctx.arc(cx(bp.col),ry(bp.row),6,0,Math.PI*2);
+        ctx.fillStyle=LADDER_COLORS[idx%LADDER_COLORS.length];
+        ctx.shadowColor=LADDER_COLORS[idx%LADDER_COLORS.length]; ctx.shadowBlur=12;
+        ctx.fill(); ctx.shadowBlur=0;
+      }
+    });
+  }
+  ctx.shadowBlur=0;
+  for(let i=0;i<d.n;i++){
+    ctx.fillStyle=LADDER_COLORS[i%LADDER_COLORS.length];
+    ctx.font='bold '+Math.max(10,Math.min(14,colW/5))+'px Nanum Gothic';
+    ctx.textAlign='center';
+    ctx.shadowColor=LADDER_COLORS[i%LADDER_COLORS.length]; ctx.shadowBlur=6;
+    const nm=d.names[i]; ctx.fillText(nm.length>5?nm.slice(0,4)+'…':nm, cx(i), marginTop-10);
+    ctx.shadowBlur=0;
+    ctx.beginPath(); ctx.arc(cx(i),ry(0),5,0,Math.PI*2);
+    ctx.fillStyle=LADDER_COLORS[i%LADDER_COLORS.length]; ctx.fill();
+  }
+  for(let i=0;i<d.n;i++){
+    const revealed=d.revealed&&d.revealed[i];
+    ctx.fillStyle=revealed?'#ffd700':'rgba(255,255,255,0.5)';
+    ctx.font='bold '+Math.max(10,Math.min(13,colW/5.5))+'px Nanum Gothic';
+    ctx.textAlign='center';
+    const prize=d.prizes[i];
+    const text=revealed?(prize.length>5?prize.slice(0,4)+'…':prize):'?';
+    ctx.fillText(text, cx(i), ry(d.ROWS)+20);
+    ctx.beginPath(); ctx.arc(cx(i),ry(d.ROWS),5,0,Math.PI*2);
+    ctx.fillStyle=revealed?'#ffd700':'rgba(255,255,255,0.3)'; ctx.fill();
+  }
+}
+function resetLadder(){ document.getElementById('ladderGameArea').style.display='none'; ladderAnimRunning=false; }
+
+async function startLadder(){
+  if(ladderAnimRunning) return;
+  ladderAnimRunning=true;
+  document.getElementById('ladderStartBtn').style.display='none';
+  const mode=document.getElementById('ladderShowMode').value;
+  const sound=soundEnabled.ladderSoundToggle;
+  const d=ladderData;
+
+  if(mode==='all'){
+    const totalFrames=100;
+    const progressMap={};
+    for(let i=0;i<d.n;i++) progressMap[i]=0;
+    const turnSets=d.paths.map(ladderTurnFractions);
+    if(sound) startLadderTune();
+    let lastP=0;
+    for(let f=0;f<=totalFrames;f++){
+      const p=f/totalFrames;
+      for(let i=0;i<d.n;i++) progressMap[i]=p;
+      drawLadder(true,-1,progressMap);
+      if(sound&&hasTurn(turnSets,lastP,p)) playLadderTurn();
+      lastP=p;
+      await sleep(ladderSpeed*16);
+    }
+    if(sound){ stopLadderTune(); playLadderLand(); }
+    for(let i=0;i<d.n;i++) d.revealed[i]=true;
+    const finalMap={};
+    d.paths.forEach(function(_,i){ finalMap[i]=1; });
+    drawLadder(true,-1,finalMap);
+    // 결과 행 표시
+    document.getElementById('ladderResults').innerHTML='';
+    d.results.forEach(function(r,i){ showLadderResultRow(i,r.name,r.prize,false); });
+    if(sound) playLadderComplete();
+    // 팝업
+    showWinOverlay('🪜 사다리타기 결과!', d.results.map(function(r){ return r.name; }), d.results.map(function(r){ return r.prize; }));
+    saveHistory('ladder',d.results);
+
+  } else if(mode==='one'){
+    for(let idx=0;idx<d.n;idx++){
+      document.getElementById('ladderTraceInfo').textContent='경로 추적 중... '+d.names[idx];
+      if(sound){ playCountBeep(3); playAmbience(); }
+      await animateSinglePath(idx);
+      d.revealed[d.paths[idx].end]=true;
+      const finalMap={};
+      d.paths.slice(0,idx+1).forEach(function(_,i){ finalMap[i]=1; });
+      drawLadder(true,-1,finalMap);
+      showLadderResultRow(idx,d.results[idx].name,d.results[idx].prize,false);
+      if(sound) playWinSound();
+      await sleep(800);
+    }
+    saveHistory('ladder',d.results);
+    if(sound) playLadderComplete();
+    showWinOverlay('🪜 사다리타기 결과!', d.results.map(function(r){ return r.name; }), d.results.map(function(r){ return r.prize; }));
+
+  } else {
+    // reveal mode
+    const totalFrames=100;
+    const progressMap={};
+    for(let i=0;i<d.n;i++) progressMap[i]=0;
+    const turnSets=d.paths.map(ladderTurnFractions);
+    if(sound) startLadderTune();
+    let lastP=0;
+    for(let f=0;f<=totalFrames;f++){
+      const p=f/totalFrames;
+      for(let i=0;i<d.n;i++) progressMap[i]=p;
+      drawLadder(true,-1,progressMap);
+      if(sound&&hasTurn(turnSets,lastP,p)) playLadderTurn();
+      lastP=p;
+      await sleep(ladderSpeed*14);
+    }
+    if(sound){ stopLadderTune(); playLadderLand(); }
+    for(let i=0;i<d.n;i++) showLadderResultRow(i,'?','클릭하여 공개',true,i);
+    saveHistory('ladder',d.results);
+  }
+
+  document.getElementById('ladderTraceInfo').textContent='✅ 완료! 설정을 바꾸려면 위에서 [사다리 생성]을 누르세요.';
+  const doneBtn=document.getElementById('ladderStartBtn');
+  doneBtn.style.display='inline-block';
+  doneBtn.textContent='🔄 같은 사다리 다시 하기';
+  doneBtn.className='btn btn-secondary';
+  doneBtn.onclick=function(){
+    ladderData.revealed=new Array(ladderData.n).fill(false);
+    document.getElementById('ladderResults').innerHTML='';
+    document.getElementById('ladderTraceInfo').textContent='▶ START 버튼을 눌러 사다리를 타세요!';
+    doneBtn.textContent='🚀 START!';
+    doneBtn.className='btn btn-go';
+    doneBtn.onclick=startLadder;
+    drawLadder(false);
+    ladderAnimRunning=false;
+  };
+  ladderAnimRunning=false;
+}
+
+async function animateSinglePath(idx){
+  const d=ladderData;
+  const sound=soundEnabled.ladderSoundToggle;
+  const totalFrames=80;
+  const progressMap={};
+  for(let i=0;i<idx;i++) progressMap[i]=1;
+  const turns=[ladderTurnFractions(d.paths[idx])];
+  if(sound) startLadderTune();
+  let lastP=0;
+  for(let f=0;f<=totalFrames;f++){
+    const p=f/totalFrames;
+    progressMap[idx]=p;
+    drawLadder(true,-1,progressMap);
+    if(sound&&hasTurn(turns,lastP,p)) playLadderTurn();
+    lastP=p;
+    await sleep(ladderSpeed*18);
+  }
+  progressMap[idx]=1;
+  drawLadder(true,-1,progressMap);
+  if(sound){ stopLadderTune(); playLadderLand(); }
+}
+
+function showLadderResultRow(idx,name,prize,clickable,origIdx){
+  const table=document.getElementById('ladderResults');
+  const row=document.createElement('div');
+  row.className='ladder-result-row';
+  if(clickable){
+    row.style.cursor='pointer';
+    const oi=origIdx;
+    row.onclick=function(){
+      const r=ladderData.results[oi];
+      row.querySelector('.lr-start').textContent=r.name;
+      row.querySelector('.lr-end').textContent=r.prize;
+      ladderData.revealed[r.endIdx]=true;
+      const m={};
+      ladderData.paths.forEach(function(_,i){ m[i]=1; });
+      drawLadder(true,-1,m);
+      playWinSound();
+      playAmbience();
+      row.onclick=null; row.style.cursor='default';
+    };
+  }
+  row.innerHTML='<div class="name-num">'+(idx+1)+'</div><span class="lr-start">'+name+'</span><span class="lr-arrow">→</span><span class="lr-end">'+prize+'</span>';
+  table.appendChild(row);
+  setTimeout(function(){ row.classList.add('show'); },50);
+}
+
+// =====================
+// ROULETTE
+// =====================
+var rouletteData={items:[],colors:[],angle:0,spinning:false,weights:[],removedIndices:new Set()};
+const ROULETTE_COLORS=['#ff00ff','#00ccff','#ffff00','#ff6600','#00ff88','#ff4488','#8800ff','#ff0000','#00ffcc','#ffaa00','#0088ff','#ff88aa','#88ff00','#aa00ff','#ff4400','#00ff44'];
+
+function generateRouletteItems(){
+  const n=parseInt(document.getElementById('rouletteCount').value);
+  const items=[];
+  for(let i=1;i<=n;i++) items.push(i+'번');
+  document.getElementById('rouletteItems').value=items.join(', ');
+}
+function onRouletteModeChange(){
+  const mode=document.getElementById('rouletteMode').value;
+  document.getElementById('multiCountWrap').style.display=mode==='multi'?'block':'none';
+  document.getElementById('weightedInputArea').style.display=mode==='weighted'?'block':'none';
+  const descs={
+    single:'🎯 <b>단일 당첨</b> — 한 번 돌려서 1개 항목을 뽑습니다. 당첨 항목은 제거되지 않아 재당첨 가능합니다.',
+    multi:'🔁 <b>연속 돌리기</b> — 설정한 횟수만큼 자동으로 돌립니다. 당첨된 항목은 <b>룰렛에서 제거</b>되어 중복 없이 뽑힙니다.',
+    weighted:'⚖️ <b>가중치 적용</b> — 항목마다 가중치를 설정해 당첨 확률을 다르게 지정합니다.'
+  };
+  document.getElementById('rouletteModeDesc').innerHTML=descs[mode]||'';
+  if(mode==='weighted'&&rouletteData.items&&rouletteData.items.length) buildWeightInputs(rouletteData.items);
+}
+function buildWeightInputs(items){
+  const wrap=document.getElementById('weightInputs');
+  wrap.innerHTML='';
+  items.forEach(function(item,i){
+    const d=document.createElement('div');
+    d.style.cssText='display:flex;flex-direction:column;align-items:center;gap:4px;';
+    const w=(rouletteData.weights&&rouletteData.weights[i])||1;
+    d.innerHTML='<span style="font-size:.75rem;color:var(--text2);max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+item+'</span><input type="number" id="weight_'+i+'" value="'+w+'" min="1" max="99" style="width:58px;text-align:center;padding:6px 4px;border-radius:8px;background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.4);color:var(--gold);" oninput="updateWeightedRoulette()">';
+    wrap.appendChild(d);
+  });
+}
+function updateWeightedRoulette(){
+  if(!rouletteData.items) return;
+  rouletteData.weights=rouletteData.items.map(function(_,i){
+    const v=parseInt((document.getElementById('weight_'+i)||{}).value)||1;
+    return Math.max(1,v);
+  });
+  drawRoulette(rouletteData.angle);
+}
+function buildRoulette(){
+  const n=parseInt(document.getElementById('rouletteCount').value);
+  const itemStr=document.getElementById('rouletteItems').value.trim();
+  let items=itemStr?itemStr.split(',').map(function(s){ return s.trim(); }).filter(Boolean):[];
+  while(items.length<n) items.push((items.length+1)+'번');
+  items=items.slice(0,n);
+  const mode=document.getElementById('rouletteMode').value;
+  rouletteData={items:items,colors:ROULETTE_COLORS.slice(0,n),angle:0,spinning:false,weights:new Array(n).fill(1),removedIndices:new Set()};
+  if(mode==='weighted'){ document.getElementById('weightedInputArea').style.display='block'; buildWeightInputs(items); }
+  drawRoulette(0);
+  document.getElementById('rouletteGameArea').style.display='block';
+  document.getElementById('rouletteResult').innerHTML='';
+  document.getElementById('multiResults').style.display='none';
+  document.getElementById('multiResultList').innerHTML='';
+  document.getElementById('multiStatus').style.display='none';
+}
+function getSegmentAngles(){
+  const mode=document.getElementById('rouletteMode').value;
+  const active=[];
+  rouletteData.items.forEach(function(item,i){
+    if(mode==='multi'&&rouletteData.removedIndices.has(i)) return;
+    const w=(mode==='weighted'&&rouletteData.weights)?rouletteData.weights[i]||1:1;
+    active.push({item:item,origIdx:i,weight:w});
+  });
+  const totalW=active.reduce(function(s,a){ return s+a.weight; },0);
+  let cum=0;
+  return active.map(function(a){
+    const segAngle=(a.weight/totalW)*(Math.PI*2);
+    const start=cum; cum+=segAngle;
+    return {item:a.item,origIdx:a.origIdx,start:start,end:cum,mid:start+segAngle/2};
+  });
+}
+function angleToSegIdx(finalAngle){
+  const segs=getSegmentAngles();
+  const a=((-finalAngle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  for(let i=0;i<segs.length;i++){
+    if(a>=segs[i].start&&a<segs[i].end) return i;
+  }
+  return segs.length-1;
+}
+function drawRoulette(angle){
+  const canvas=document.getElementById('rouletteCanvas');
+  const size=Math.min(480,window.innerWidth-60);
+  canvas.width=size; canvas.height=size;
+  const ctx=canvas.getContext('2d');
+  const cx=size/2,cy=size/2,r=size/2-10;
+  ctx.clearRect(0,0,size,size);
+  const segs=getSegmentAngles();
+  const glow=ctx.createRadialGradient(cx,cy,r-5,cx,cy,r+10);
+  glow.addColorStop(0,'rgba(255,0,255,0.3)'); glow.addColorStop(1,'transparent');
+  ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(cx,cy,r+10,0,Math.PI*2); ctx.fill();
+  segs.forEach(function(seg,i){
+    const startA=angle+seg.start-Math.PI/2;
+    const endA=angle+seg.end-Math.PI/2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,startA,endA); ctx.closePath();
+    ctx.fillStyle=rouletteData.colors[seg.origIdx%rouletteData.colors.length]; ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.5)'; ctx.lineWidth=2; ctx.stroke();
+    const midA=angle+seg.mid-Math.PI/2;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(midA); ctx.textAlign='right';
+    ctx.fillStyle='#fff'; ctx.shadowColor='rgba(0,0,0,0.8)'; ctx.shadowBlur=3;
+    const fontSize=Math.max(10,Math.min(18,r*0.13-segs.length*0.3));
+    ctx.font='bold '+fontSize+'px Nanum Gothic';
+    const text=seg.item.length>8?seg.item.slice(0,7)+'…':seg.item;
+    ctx.fillText(text,r-10,fontSize/3); ctx.shadowBlur=0; ctx.restore();
+    ctx.beginPath(); ctx.arc(cx+Math.cos(midA)*(r-15),cy+Math.sin(midA)*(r-15),4,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.fill();
+  });
+  const mode=document.getElementById('rouletteMode')?document.getElementById('rouletteMode').value:'';
+  if(mode==='weighted'){
+    segs.forEach(function(seg){
+      const pct=Math.round((seg.end-seg.start)/(Math.PI*2)*100);
+      if(pct>=5){
+        const midA=angle+seg.mid-Math.PI/2;
+        ctx.fillStyle='rgba(255,215,0,0.9)'; ctx.font='bold 11px Nanum Gothic'; ctx.textAlign='center';
+        ctx.fillText(pct+'%', cx+Math.cos(midA)*(r-30), cy+Math.sin(midA)*(r-30)+4);
+      }
+    });
+  }
+  const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,25);
+  cg.addColorStop(0,'#ffffff'); cg.addColorStop(1,'#cccccc');
+  ctx.beginPath(); ctx.arc(cx,cy,22,0,Math.PI*2); ctx.fillStyle=cg; ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.3)'; ctx.lineWidth=2; ctx.stroke();
+}
+function doOneSpin(targetIdx){
+  return new Promise(function(resolve){
+    playRouletteStart();
+    const segs=getSegmentAngles();
+    const seg=segs[targetIdx];
+    const startAngle=rouletteData.angle;
+    const curNorm=((-startAngle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+    let delta=seg.mid-curNorm;
+    if(delta<=0) delta+=Math.PI*2;
+    const extraRounds=(5+Math.floor(Math.random()*5))*Math.PI*2;
+    const totalRotation=extraRounds+delta;
+    const finalAngle=startAngle+totalRotation;
+    const duration=3000+Math.random()*1500;
+    const startTime=performance.now();
+    const sound=soundEnabled.rouletteSoundToggle;
+    function easeOut(t){ return 1-Math.pow(1-t,4); }
+    var lastTick=0, riserFired=false;
+    if(sound) bgmDuck(Math.round(duration)+1500);
+    function frame(now){
+      const elapsed=now-startTime;
+      const t=Math.min(elapsed/duration,1);
+      const currentAngle=startAngle+totalRotation*easeOut(t);
+      rouletteData.angle=currentAngle;
+      drawRoulette(currentAngle);
+      const speed=(1-t)*500;
+      if(sound&&now-lastTick>Math.max(20,100-speed*0.1)){ playSpinTick(speed); lastTick=now; }
+      if(sound&&!riserFired&&t>0.55){ riserFired=true; playRiser(duration*0.42/1000); }
+      if(sound&&t>0.75&&t<0.95&&now-lastTick>250){ playRouletteSlow(); }
+      if(t<1){ requestAnimationFrame(frame); }
+      else {
+        rouletteData.angle=finalAngle;
+        drawRoulette(finalAngle);
+        resolve(angleToSegIdx(finalAngle));
+      }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+async function spinRoulette(){
+  if(rouletteData.spinning) return;
+  const mode=document.getElementById('rouletteMode').value;
+  rouletteData.spinning=true;
+  document.getElementById('rouletteSpinBtn').disabled=true;
+  if(mode==='single'){
+    const segs=getSegmentAngles();
+    const targetIdx=Math.floor(Math.random()*segs.length);
+    const winIdx=await doOneSpin(targetIdx);
+    const winner=getSegmentAngles()[winIdx].item;
+    document.getElementById('rouletteResult').innerHTML='<span style="color:var(--gold);text-shadow:0 0 20px var(--gold)">🎉 '+winner+' 당첨!</span>';
+    rouletteData.spinning=false; document.getElementById('rouletteSpinBtn').disabled=false;
+    showWinOverlay('🎡 룰렛 결과!', [winner]);
+    saveHistory('roulette',[{name:winner}]);
+  } else if(mode==='multi'){
+    const total=Math.min(parseInt(document.getElementById('multiCount').value)||3,rouletteData.items.length);
+    rouletteData.removedIndices=new Set();
+    document.getElementById('multiResults').style.display='block';
+    document.getElementById('multiResultList').innerHTML='';
+    document.getElementById('multiStatus').style.display='block';
+    const winners=[];
+    for(let round=0;round<total;round++){
+      document.getElementById('multiStatusText').textContent=(round+1)+'/'+total+' 번째 돌리는 중...';
+      const segs=getSegmentAngles();
+      if(segs.length===0) break;
+      const targetIdx=Math.floor(Math.random()*segs.length);
+      const winIdx=await doOneSpin(targetIdx);
+      const winSeg=getSegmentAngles()[winIdx];
+      winners.push(winSeg.item);
+      rouletteData.removedIndices.add(winSeg.origIdx);
+      const card=document.createElement('div');
+      card.style.cssText='padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,rgba(255,215,0,.2),rgba(255,0,255,.1));border:1px solid var(--gold);font-family:Black Han Sans,sans-serif;animation:fadeIn .4s ease;';
+      card.innerHTML='<span style="color:var(--text2);font-size:.75rem;">'+(round+1)+'위 </span><span style="color:var(--gold)">'+winSeg.item+'</span>';
+      document.getElementById('multiResultList').appendChild(card);
+      if(round<total-1){
+        document.getElementById('rouletteResult').innerHTML='<span style="color:var(--neon2)">'+winSeg.item+' 제거됨! 다음 선택 중...</span>';
+        await sleep(800);
+        drawRoulette(rouletteData.angle);
+      }
+    }
+    document.getElementById('multiStatusText').textContent='✅ '+total+'회 완료!';
+    document.getElementById('rouletteResult').innerHTML='<span style="color:var(--gold);text-shadow:0 0 20px var(--gold)">🏆 최종 1위: '+winners[0]+'!</span>';
+    rouletteData.removedIndices=new Set(); drawRoulette(rouletteData.angle);
+    rouletteData.spinning=false; document.getElementById('rouletteSpinBtn').disabled=false;
+    showWinOverlay('🔁 연속 돌리기 결과!', winners);
+    saveHistory('roulette',winners.map(function(w,i){ return {name:w,prize:(i+1)+'위'}; }));
+  } else if(mode==='weighted'){
+    const segs=getSegmentAngles();
+    const rand=Math.random()*Math.PI*2;
+    let targetIdx=segs.length-1;
+    for(let i=0;i<segs.length;i++){ if(rand>=segs[i].start&&rand<segs[i].end){ targetIdx=i; break; } }
+    const winIdx=await doOneSpin(targetIdx);
+    const winSeg=getSegmentAngles()[winIdx];
+    const pct=Math.round((winSeg.end-winSeg.start)/(Math.PI*2)*100);
+    document.getElementById('rouletteResult').innerHTML='<span style="color:var(--gold);text-shadow:0 0 20px var(--gold)">🎉 '+winSeg.item+' 당첨! <span style="font-size:.9rem;color:var(--neon2)">('+pct+'%)</span></span>';
+    rouletteData.spinning=false; document.getElementById('rouletteSpinBtn').disabled=false;
+    showWinOverlay('🎡 '+winSeg.item+' 당첨! ('+pct+'%)', [winSeg.item]);
+    saveHistory('roulette',[{name:winSeg.item,prize:'확률 '+pct+'%'}]);
+  }
+}
+function resetRoulette(){
+  if(rouletteData.spinning) return;
+  rouletteData.angle=0; rouletteData.removedIndices=new Set();
+  if(rouletteData.items&&rouletteData.items.length) drawRoulette(0);
+  document.getElementById('rouletteResult').innerHTML='';
+  document.getElementById('multiResults').style.display='none';
+  document.getElementById('multiResultList').innerHTML='';
+  document.getElementById('multiStatus').style.display='none';
+}
+
+// =====================
+// PICKER
+// =====================
+var pickerNames=[];
+function updatePickerCount(){
+  const n=parseInt(document.getElementById('pickerCount').value);
+  document.getElementById('pickerWinnerCount').max=n;
+}
+function addPickerName(){
+  const input=document.getElementById('pickerNameInput');
+  const name=input.value.trim();
+  if(!name) return;
+  name.split(/[,，]/).map(function(s){ return s.trim(); }).filter(Boolean).forEach(function(n){
+    if(n&&!pickerNames.includes(n)) pickerNames.push(n);
+  });
+  input.value=''; renderPickerNames();
+}
+function renderPickerNames(){
+  const list=document.getElementById('pickerNamesList');
+  list.innerHTML='';
+  pickerNames.forEach(function(name,i){
+    const item=document.createElement('div');
+    item.className='name-item';
+    item.innerHTML='<div class="name-num">'+(i+1)+'</div><span style="flex:1">'+name+'</span><button class="name-del" onclick="removePickerName('+i+')">×</button>';
+    list.appendChild(item);
+  });
+}
+function removePickerName(i){ pickerNames.splice(i,1); renderPickerNames(); }
+function clearPickerNames(){ pickerNames=[]; renderPickerNames(); document.getElementById('pickerStage').style.display='none'; }
+function generatePickerNames(){
+  const n=parseInt(document.getElementById('pickerCount').value);
+  const base=['김민준','이서연','박지호','최예은','정승우','강하은','윤도현','임서진','오민재','신지수','한예준','류나은','송민서','노준혁','전수빈','홍길동','변지원','안시후','황민지','천재원'];
+  pickerNames=[];
+  for(let i=0;i<Math.min(n,base.length);i++) pickerNames.push(base[i]);
+  for(let i=base.length;i<n;i++) pickerNames.push('참가자'+(i+1));
+  renderPickerNames();
+}
+async function startPicker(){
+  if(pickerNames.length<1){ alert('참가자를 먼저 입력해주세요!'); return; }
+  const winCount=Math.min(parseInt(document.getElementById('pickerWinnerCount').value)||1,pickerNames.length);
+  const showMode=document.getElementById('pickerShowMode').value;
+  const prizeStr=document.getElementById('pickerPrizes').value.trim();
+  const prizes=prizeStr?prizeStr.split(',').map(function(s){ return s.trim(); }).filter(Boolean):[];
+  const sound=soundEnabled.pickerSoundToggle;
+  const stage=document.getElementById('pickerStage');
+  stage.style.display='block';
+  const rolling=document.getElementById('rollingNames');
+  const progress=document.getElementById('pickerProgress');
+  const winDisplay=document.getElementById('winnerDisplay');
+  winDisplay.style.display='none'; winDisplay.innerHTML='';
+  rolling.innerHTML='';
+  if(sound){ startDrumRoll(); bgmDuck(4200); setTimeout(function(){ playRiser(1.4); },1000); }
+  const slots=[];
+  for(let i=0;i<winCount;i++){
+    const d=document.createElement('div');
+    d.className='rolling-name';
+    d.textContent='???';
+    d.style.color=LADDER_COLORS[i%LADDER_COLORS.length];
+    d.style.borderColor=LADDER_COLORS[i%LADDER_COLORS.length];
+    rolling.appendChild(d); slots.push(d);
+  }
+  const rollDuration=2500;
+  const startTime=performance.now();
+  const pool=pickerNames.slice();
+  const tickInterval=setInterval(function(){
+    slots.forEach(function(s){ s.textContent=pool[Math.floor(Math.random()*pool.length)]; });
+    if(sound) playSlotTick();
+  },80);
+  const progInterval=setInterval(function(){
+    const t=Math.min((performance.now()-startTime)/rollDuration,1);
+    progress.style.width=(t*100)+'%';
+    if(t>=1) clearInterval(progInterval);
+  },50);
+  await sleep(rollDuration);
+  clearInterval(tickInterval);
+  if(sound) stopDrumRoll();
+  progress.style.width='100%';
+  const shuffled=shuffle(pickerNames.slice());
+  const winners=shuffled.slice(0,winCount);
+  for(let i=0;i<winCount;i++){
+    await sleep(150);
+    slots[i].textContent=winners[i];
+    slots[i].style.animation='none';
+    if(sound) playWinSound();
+  }
+  await sleep(600);
+  rolling.innerHTML='';
+  winDisplay.style.display='flex';
+  if(showMode==='one'){
+    for(let i=0;i<winners.length;i++){
+      await sleep(400);
+      appendWinnerCard(winDisplay,i,winners[i],prizes[i]||'',showMode);
+      if(sound) playWinSound();
+    }
+  } else {
+    winners.forEach(function(w,i){ appendWinnerCard(winDisplay,i,w,prizes[i]||'',showMode); });
+  }
+  saveHistory('picker',winners.map(function(w,i){ return {name:w,prize:prizes[i]||''}; }));
+  showWinOverlay('🎯 당첨자 발표!', winners, prizes);
+}
+function appendWinnerCard(container,i,name,prize,mode){
+  const card=document.createElement('div');
+  const rankClass=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other';
+  card.className='winner-card '+rankClass;
+  const showRank=document.getElementById('pickerShowMode').value!=='norank';
+  const emoji=['🥇','🥈','🥉','🏅'][Math.min(i,3)];
+  card.innerHTML=(showRank?'<span class="rank-badge">'+emoji+'</span>':'')+'<span class="winner-name">'+name+'</span>'+(prize?'<span class="winner-prize">'+prize+'</span>':'');
+  card.style.animationDelay=(i*0.1)+'s';
+  container.appendChild(card);
+}
+
+// =====================
+// ROSTER
+// =====================
+function getRosters(){ return JSON.parse(localStorage.getItem('luckyDrawRosters')||'{}'); }
+function saveRosters(obj){ localStorage.setItem('luckyDrawRosters',JSON.stringify(obj)); }
+function renderRosterChips(){
+  const rosters=getRosters();
+  const keys=Object.keys(rosters);
+  const wrap=document.getElementById('rosterChips');
+  if(keys.length===0){
+    wrap.innerHTML='<span style="color:var(--text2);font-size:.78rem;">저장된 명단이 없습니다</span>';
+    return;
+  }
+  wrap.innerHTML='';
+  keys.forEach(function(k){
+    const chip=document.createElement('div');
+    chip.className='roster-chip';
+    const label=document.createElement('span');
+    label.textContent=k+' ('+rosters[k].length+'명)';
+    label.onclick=function(){ loadRoster(k); };
+    const del=document.createElement('span');
+    del.className='chip-del'; del.textContent='×';
+    del.onclick=function(e){ deleteRoster(e,k); };
+    chip.appendChild(label); chip.appendChild(del);
+    wrap.appendChild(chip);
+  });
+}
+function toggleRosterSave(){
+  const row=document.getElementById('rosterSaveRow');
+  const showing=row.style.display!=='none';
+  row.style.display=showing?'none':'flex';
+  if(!showing){ document.getElementById('rosterSaveName').value=''; document.getElementById('rosterSaveName').focus(); }
+}
+function saveRoster(){
+  if(pickerNames.length===0){ alert('저장할 참가자가 없습니다!'); return; }
+  const name=document.getElementById('rosterSaveName').value.trim();
+  if(!name){ alert('명단 이름을 입력해주세요!'); return; }
+  const rosters=getRosters();
+  if(rosters[name]&&!confirm('"'+name+'" 명단이 이미 있습니다. 덮어쓸까요?')) return;
+  rosters[name]=pickerNames.slice();
+  saveRosters(rosters); renderRosterChips();
+  document.getElementById('rosterSaveRow').style.display='none';
+  document.getElementById('rosterSaveName').value='';
+  playWinSound();
+  const bar=document.getElementById('rosterBar');
+  bar.style.transition='background .3s';
+  bar.style.background='rgba(0,255,136,0.2)';
+  setTimeout(function(){ bar.style.background='rgba(0,255,136,0.06)'; },600);
+}
+function loadRoster(name){
+  const rosters=getRosters();
+  if(!rosters[name]) return;
+  pickerNames=rosters[name].slice();
+  renderPickerNames(); playClick();
+  const bar=document.getElementById('rosterBar');
+  bar.style.transition='background .3s';
+  bar.style.background='rgba(0,200,255,0.15)';
+  setTimeout(function(){ bar.style.background='rgba(0,255,136,0.06)'; },600);
+}
+function deleteRoster(e,name){
+  e.stopPropagation();
+  if(!confirm('"'+name+'" 명단을 삭제할까요?')) return;
+  const rosters=getRosters();
+  delete rosters[name];
+  saveRosters(rosters); renderRosterChips();
+}
+
+const CLASS_ROSTERS={"1학년 1반":["강승희","강재민","김세빈","김소민","김시온","박규림","박서우","박정후","박준서","서동화","서아림","유채린","윤서아","이관묵","이다윤","이예솔","이예신","이재윤","이정우","전지환","전해온","정서연","정예준","최승아","최정인","허재현","홍윤재"],"1학년 2반":["강혜원","고도윤","김서인","김소율","김승유","김시현","노하은","문시율","박소연","박지성","서동예","서연우","윤연서","이강","이도현","이연재","이윤지","이재승","이정훈","장현성","전하연","정아인","정유찬","최서후","최지은","한진혁","홍지완"],"1학년 3반":["고찬희","구서윤","김서윤","김세준","김송연","김윤빈","김하솔","남채민","박수현","백호원","서동연","서예림","우시연","유태경","윤예서","이도훈","이에스더","이윤성","이정민","이준서","장하준","전이수","정유진","정현규","최서은","하가람","황시윤"],"1학년 4반":["공지웅","권가현","김서연","김선우","김연우","김윤후","김태윤","김휘아","박승아","봉유준","서다빈","서재인","연민아","우현빈","윤푸름","이민혁","이수린","이윤기","이지연","이지호","장주환","전유하","정제희","정현서","최민경","최혜성","한지우"],"1학년 5반":["권도은","권병찬","김민재","김보현","김서준","김윤서","김종윤","김태우","김하율","박시연","백주니","서주은","손승호","여소윤","여승우","윤하연","이서호","이설","이윤","이채영","이태윤","장시현","전나현","정하윤","조시완","진세경","허지윤"],"1학년 6반":["김건희","김도윤","김미나","김범준","김윤소","김준수","김지후","김태은","박시온","백서연","송민우","송하예","양하온","엄지나","이가은","이서하","이선우","이우정","이채원","이한결","임윤서","장서우","정혜주","조예준","조하린","지유진","최진우"],"1학년 7반":["김규비","김단아","김도하","김범수","김은성","김준엽","김지호","김채윤","박예슬","방서연","송유하","신예린","양준서","어지원","이규림","이서은","이승우","이시헌","이채윤","이한률","임성준","임연진","조민지","진민우","최영광","최현우","한소정"],"1학년 8반":["김나현","김나희","김민후","김지아","김지완","김지윤","김지율","박예율","박채린","신지민","심윤호","안시언","양서현","유연서","이다은","이서은","이승준","이시우","이하윤","이현재","이호영","이효은","조서연","조수민","최민준","최시우","최지연"]};
+
+function escHtml(s){ return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+// ---- 발표자뽑기: 1학년 학급 명단 불러오기 ----
+function renderClassChips(){
+  const wrap=document.getElementById('classChips');
+  wrap.innerHTML='';
+  Object.keys(CLASS_ROSTERS).forEach(function(k){
+    const chip=document.createElement('div');
+    chip.className='roster-chip class-chip';
+    chip.dataset.cls=k;
+    chip.textContent=k.replace('1학년 ','')+' ('+CLASS_ROSTERS[k].length+'명)';
+    chip.onclick=function(){ loadClassToPicker(k); };
+    wrap.appendChild(chip);
+  });
+}
+function loadClassToPicker(k){
+  pickerNames=CLASS_ROSTERS[k].slice();
+  renderPickerNames();
+  document.getElementById('pickerCount').value=pickerNames.length;
+  updatePickerCount();
+  document.querySelectorAll('#classChips .class-chip').forEach(function(c){ c.classList.toggle('on',c.dataset.cls===k); });
+  document.getElementById('pickerStage').style.display='none';
+}
+
+// =====================
+// LOTTERY (당첨자뽑기)
+// =====================
+const LOT_DEFAULT_TIERS=[{name:'1등',prize:'',count:1},{name:'2등',prize:'',count:2},{name:'3등',prize:'',count:3}];
+var lotTiers=JSON.parse(JSON.stringify(LOT_DEFAULT_TIERS));
+var lotExcludeOn=true, lotRunning=false;
+var lotExcluded=[];
+try{ lotExcluded=JSON.parse(localStorage.getItem('luckyDrawLotExcluded')||'[]'); }catch(e){ lotExcluded=[]; }
+function saveLotExcluded(){ try{ localStorage.setItem('luckyDrawLotExcluded',JSON.stringify(lotExcluded)); }catch(e){} }
+
+function initLotTarget(){
+  const sel=document.getElementById('lotTarget');
+  let html='';
+  Object.keys(CLASS_ROSTERS).forEach(function(k){ html+='<option value="cls:'+k+'">'+k+' ('+CLASS_ROSTERS[k].length+'명)</option>'; });
+  const total=Object.keys(CLASS_ROSTERS).reduce(function(s,k){ return s+CLASS_ROSTERS[k].length; },0);
+  html+='<option value="all">1학년 전체 ('+total+'명)</option>';
+  html+='<option value="picker">발표자뽑기 탭의 현재 명단</option>';
+  html+='<option value="custom">직접 입력</option>';
+  sel.innerHTML=html;
+}
+function onLotTargetChange(){
+  document.getElementById('lotCustomWrap').style.display=document.getElementById('lotTarget').value==='custom'?'block':'none';
+  updateLotPoolInfo();
+}
+// 추첨 대상: [{id, label}]  id는 제외 명단 구분용(반이 다르면 동명이인도 구분)
+function getLotPool(){
+  const v=document.getElementById('lotTarget').value;
+  if(v.indexOf('cls:')===0){
+    const k=v.slice(4);
+    return CLASS_ROSTERS[k].map(function(n){ return {id:k+'|'+n,label:n}; });
+  }
+  if(v==='all'){
+    const out=[];
+    Object.keys(CLASS_ROSTERS).forEach(function(k){
+      const ban=k.replace('1학년 ','');
+      CLASS_ROSTERS[k].forEach(function(n){ out.push({id:k+'|'+n,label:ban+' '+n}); });
+    });
+    return out;
+  }
+  let names=[];
+  if(v==='picker') names=pickerNames.slice();
+  else names=document.getElementById('lotCustom').value.split(/[,，\n\r\t]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+  const seen={};
+  return names.filter(function(n){ if(seen[n]) return false; seen[n]=1; return true; }).map(function(n){ return {id:'etc|'+n,label:n}; });
+}
+function getLotEligible(){
+  const pool=getLotPool();
+  if(!lotExcludeOn) return pool;
+  const ex={}; lotExcluded.forEach(function(e){ ex[e.id]=1; });
+  return pool.filter(function(p){ return !ex[p.id]; });
+}
+function lotTotalCount(){ return lotTiers.reduce(function(s,t){ return s+(parseInt(t.count)||0); },0); }
+function updateLotPoolInfo(){
+  const pool=getLotPool(), el=getLotEligible();
+  const exN=pool.length-el.length;
+  document.getElementById('lotPoolInfo').innerHTML='추첨 대상 <b>'+el.length+'명</b>'+(exN>0?' (이전 당첨자 '+exN+'명 제외)':'')+' · 뽑을 인원 <b>'+lotTotalCount()+'명</b>';
+}
+function lotMedal(i){ return ['🥇','🥈','🥉'][i]||'🏅'; }
+function renderLotTiers(){
+  const wrap=document.getElementById('lotTiers');
+  wrap.innerHTML='';
+  lotTiers.forEach(function(t,i){
+    const row=document.createElement('div');
+    row.className='lot-tier-row';
+    row.innerHTML='<span class="lot-tier-medal">'+lotMedal(i)+'</span>'+
+      '<input type="text" placeholder="등수 이름" style="max-width:120px;">'+
+      '<input type="text" placeholder="상품 (선택, 예: 문화상품권)">'+
+      '<input type="number" min="1" max="300">'+
+      '<span style="font-size:.85rem;color:var(--text2);">명</span>'+
+      '<button class="name-del" title="삭제">×</button>';
+    const ins=row.querySelectorAll('input');
+    ins[0].value=t.name; ins[1].value=t.prize; ins[2].value=t.count;
+    ins[0].oninput=function(){ t.name=this.value; };
+    ins[1].oninput=function(){ t.prize=this.value; };
+    ins[2].oninput=function(){ t.count=Math.max(0,parseInt(this.value)||0); updateLotPoolInfo(); };
+    row.querySelector('.name-del').onclick=function(){
+      if(lotTiers.length<=1){ alert('등수는 1개 이상 있어야 해요!'); return; }
+      lotTiers.splice(i,1); renderLotTiers();
+    };
+    wrap.appendChild(row);
+  });
+  updateLotPoolInfo();
+}
+function addLotTier(){ lotTiers.push({name:(lotTiers.length+1)+'등',prize:'',count:1}); renderLotTiers(); }
+function resetLotTiers(){ lotTiers=JSON.parse(JSON.stringify(LOT_DEFAULT_TIERS)); renderLotTiers(); }
+function toggleLotExclude(){
+  lotExcludeOn=!lotExcludeOn;
+  document.getElementById('lotExcludeToggle').classList.toggle('on',lotExcludeOn);
+  renderLotExcluded();
+}
+function renderLotExcluded(){
+  const wrapBox=document.getElementById('lotExcludedWrap');
+  const wrap=document.getElementById('lotExcluded');
+  wrapBox.style.display=(lotExcludeOn&&lotExcluded.length)?'block':'none';
+  wrap.innerHTML='';
+  lotExcluded.forEach(function(e,i){
+    const c=document.createElement('div');
+    c.className='roster-chip lot-excl-chip';
+    c.textContent=e.label+' ×';
+    c.title=e.cls?e.cls:'';
+    c.onclick=function(){ lotExcluded.splice(i,1); saveLotExcluded(); renderLotExcluded(); };
+    wrap.appendChild(c);
+  });
+  updateLotPoolInfo();
+}
+function clearLotExcluded(){
+  if(!confirm('제외 명단을 모두 비울까요?')) return;
+  lotExcluded=[]; saveLotExcluded(); renderLotExcluded();
+}
+function tierLabel(t){ return (t.name||'당첨')+(t.prize?' · '+t.prize:''); }
+
+function waitLotNext(label){
+  return new Promise(function(resolve){
+    const wrap=document.getElementById('lotNextWrap'), b=document.getElementById('lotNextBtn');
+    b.textContent=label;
+    wrap.style.display='flex';
+    wrap.scrollIntoView({behavior:'smooth',block:'center'});
+    b.onclick=function(){ b.onclick=null; wrap.style.display='none'; resolve(); };
+    setTimeout(function(){ if(!document.getElementById('winOverlay').classList.contains('show')){ try{ b.focus(); }catch(e){} } },50);
+  });
+}
+async function startLottery(){
+  if(lotRunning) return;
+  const tiers=lotTiers.map(function(t,i){ return {name:(t.name||'').trim()||((i+1)+'등'),prize:(t.prize||'').trim(),count:parseInt(t.count)||0,rank:i}; }).filter(function(t){ return t.count>0; });
+  const total=tiers.reduce(function(s,t){ return s+t.count; },0);
+  const eligible=getLotEligible();
+  if(total===0){ alert('뽑을 인원을 1명 이상 입력해주세요!'); return; }
+  if(eligible.length===0){ alert('추첨 대상이 없어요! 명단을 확인해주세요.'); return; }
+  if(total>eligible.length){ alert('뽑을 인원('+total+'명)이 추첨 대상('+eligible.length+'명)보다 많아요!'); return; }
+  lotRunning=true;
+  const btn=document.getElementById('lotStartBtn'); btn.disabled=true; btn.style.opacity=.5;
+  const sound=soundEnabled.lotterySoundToggle;
+  // 결과를 먼저 공정하게 정한 뒤 연출
+  const drawn=shuffle(eligible.slice());
+  let k=0;
+  tiers.forEach(function(t){ t.winners=drawn.slice(k,k+t.count); k+=t.count; });
+  const order=document.getElementById('lotOrder').value==='up'?tiers.slice().reverse():tiers.slice();
+
+  const stage=document.getElementById('lotStage');
+  stage.style.display='block';
+  const board=document.getElementById('lotBoard'); board.innerHTML='';
+  const cur=document.getElementById('lotCurrent');
+  const rolling=document.getElementById('lotRolling');
+  const progress=document.getElementById('lotProgress');
+  stage.scrollIntoView({behavior:'smooth',block:'start'});
+  const poolLabels=eligible.map(function(p){ return p.label; });
+
+  const stepMode=document.getElementById('lotStep').value;
+  for(let ti=0;ti<order.length;ti++){
+    const t=order[ti];
+    if(ti>0&&stepMode==='click'){
+      const prev=order[ti-1];
+      cur.innerHTML='✅ '+escHtml(prev.name)+' 발표 완료! <span style="font-size:.7em;color:var(--text2)">다음은 '+lotMedal(t.rank)+' '+escHtml(t.name)+'</span>';
+      await waitLotNext('▶ '+t.name+' 뽑기');
+    }
+    const isTop=t.rank===0;
+    cur.innerHTML=lotMedal(t.rank)+' <span style="color:'+(isTop?'var(--gold)':'var(--neon2)')+'">'+escHtml(t.name)+'</span> '+(t.prize?'<span style="font-size:.7em;color:var(--text2)">('+escHtml(t.prize)+')</span> ':'')+'— '+t.count+'명 추첨!';
+    rolling.innerHTML='';
+    const slots=[];
+    for(let i=0;i<t.count;i++){
+      const d=document.createElement('div');
+      d.className='rolling-name'; d.textContent='???';
+      const col=isTop?'#ffd700':LADDER_COLORS[(i+ti)%LADDER_COLORS.length];
+      d.style.color=col; d.style.borderColor=col;
+      rolling.appendChild(d); slots.push(d);
+    }
+    const dur=isTop?3000:(t.count>5?1600:2000);
+    if(sound){
+      if(isTop){ startDrumRoll(); bgmDuck(dur+1500); setTimeout(function(){ playRiser(1.4); },dur-1500); }
+      else { playCountBeep(2); bgmDuck(dur+800); }
+    }
+    const st=performance.now();
+    const tick=setInterval(function(){
+      slots.forEach(function(s){ s.textContent=poolLabels[Math.floor(Math.random()*poolLabels.length)]; });
+      if(sound&&!isTop) playSlotTick();
+      if(sound&&isTop&&Math.random()<.4) playSlotTick();
+      progress.style.width=Math.min(100,(performance.now()-st)/dur*100)+'%';
+    },80);
+    await sleep(dur);
+    clearInterval(tick);
+    progress.style.width='100%';
+    if(sound&&isTop) stopDrumRoll();
+    for(let i=0;i<t.count;i++){
+      await sleep(t.count>8?60:180);
+      slots[i].textContent=t.winners[i].label;
+      slots[i].style.animation='none';
+      if(sound&&(i<6||i===t.count-1)) playWinSound();
+    }
+    if(isTop) fireConfetti(60);
+    await sleep(900);
+    // 결과판에 추가
+    const g=document.createElement('div');
+    g.className='lot-group '+(['t0','t1','t2'][t.rank]||'tx');
+    g.innerHTML='<div class="lot-group-title">'+lotMedal(t.rank)+' '+escHtml(t.name)+(t.prize?'<small>'+escHtml(t.prize)+'</small>':'')+'<small>'+t.count+'명</small></div><div class="lot-winners"></div>';
+    const wl=g.querySelector('.lot-winners');
+    t.winners.forEach(function(w){ const s=document.createElement('span'); s.className='lot-winner'; s.textContent=w.label; wl.appendChild(s); });
+    // 결과판은 항상 1등이 위로 오도록 정렬
+    const after=Array.prototype.find.call(board.children,function(c){ return parseInt(c.dataset.rank)>t.rank; });
+    g.dataset.rank=t.rank;
+    if(after) board.insertBefore(g,after); else board.appendChild(g);
+    rolling.innerHTML=''; progress.style.width='0%';
+    if(stepMode==='click'&&ti<order.length-1){
+      showWinOverlay(lotMedal(t.rank)+' '+t.name+' 당첨자 발표!', t.winners.map(function(w){ return w.label; }), t.winners.map(function(){ return tierLabel(t); }));
+    }
+  }
+  cur.innerHTML='🎉 추첨 완료!';
+  // 기록·제외
+  const names=[], prizes=[], hist=[];
+  tiers.forEach(function(t){ t.winners.forEach(function(w){ names.push(w.label); prizes.push(tierLabel(t)); hist.push({name:w.label,prize:tierLabel(t)}); }); });
+  saveHistory('lottery',hist);
+  if(lotExcludeOn){
+    const have={}; lotExcluded.forEach(function(e){ have[e.id]=1; });
+    tiers.forEach(function(t){ t.winners.forEach(function(w){ if(!have[w.id]) lotExcluded.push({id:w.id,label:w.label}); }); });
+    saveLotExcluded();
+  }
+  renderLotExcluded();
+  lotRunning=false; btn.disabled=false; btn.style.opacity=1;
+  showWinOverlay(stepMode==='click'?'🏆 최종 당첨자 발표!':'🏆 당첨자 발표!', names, prizes);
+}
+
+// INIT
+document.addEventListener('click',function(e){
+  const el=e.target.closest?e.target.closest('.btn,.speed-btn,.roster-chip,.name-del'):null;
+  if(!el) return;
+  if(soundEnabled.ladderSoundToggle||soundEnabled.rouletteSoundToggle||soundEnabled.pickerSoundToggle||soundEnabled.lotterySoundToggle) playClick();
+},true);
+// 첫 클릭(사용자 제스처) 때 오디오 잠금 해제 후 BGM 시작
+document.addEventListener('pointerdown',function(){ getAudioCtx(); if(BGM.on) bgmStart(); },{once:true});
+updateBgmBtn();
+document.getElementById('ladderStartBtn').onclick=startLadder;
+renderClassChips();
+loadClassToPicker('1학년 1반');
+initLotTarget();
+renderLotTiers();
+renderLotExcluded();
+generateRouletteItems();
+generateLadderNames();
+renderRosterChips();
+// 주소 끝 #lottery 등으로 바로 해당 탭 열기
+(function(){
+  function openByHash(){
+    const h=(location.hash||'').slice(1);
+    if(!h||!document.getElementById('panel-'+h)) return;
+    const b=Array.prototype.find.call(document.querySelectorAll('.tab-btn'),function(x){ return (x.getAttribute('onclick')||'').indexOf("'"+h+"'")>-1; });
+    if(b){ document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+      document.querySelectorAll('.tab-btn').forEach(function(x){ x.classList.remove('active'); });
+      document.getElementById('panel-'+h).classList.add('active'); b.classList.add('active'); setBgmTrack(h); if(h==='history') renderHistory(); }
+  }
+  openByHash(); window.addEventListener('hashchange',openByHash);
+})();
+</script>
+</body>
+</html>
